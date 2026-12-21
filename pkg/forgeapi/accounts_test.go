@@ -12,7 +12,8 @@ import (
 type stub struct{ Forge }
 
 func (stub) Comments(context.Context, string, string, int) ([]Comment, error) {
-	return []Comment{{User: User{Login: "bob-dev[bot]"}}, {User: User{Login: "alice"}}}, nil
+	return []Comment{{User: User{Login: "bob-dev[bot]"}}, {User: User{Login: "alice"}}, {User: User{Login: "garfield"}},
+		{User: User{Login: "khan"}}}, nil
 }
 
 func (stub) Timeline(context.Context, string, string, int) ([]TimelineEvent, error) {
@@ -30,6 +31,8 @@ func TestWithAccounts(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "bob", cs[0].User.Login)
 	assert.Equal(t, "alice", cs[1].User.Login, "a person keeps their login")
+	assert.Equal(t, "garfield[outside]", cs[2].User.Login, "a person who spells a persona's name can't pass for it")
+	assert.Equal(t, "khan", cs[3].User.Login, "a roster login that is its own name stays")
 	tl, _ := f.Timeline(context.Background(), "o", "r", 1)
 	assert.Equal(t, "guppi", tl[0].User.Login)
 	p, _ := f.PullRequest(context.Background(), "o", "r", 1)

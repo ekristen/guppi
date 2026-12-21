@@ -10,19 +10,32 @@ import "context"
 // login that differs from its name, F is returned as it is.
 func WithAccounts(f Forge, accounts map[string]string) Forge {
 	m := map[string]string{}
+	taken := map[string]bool{}
 	for login, name := range accounts {
 		if login != name {
 			m[login] = name
+			taken[name] = true
 		}
 	}
 	if len(m) == 0 {
 		return f
 	}
+	// A name the roster also holds as its own login (Forgejo's) is the roster's.
+	for login, name := range accounts {
+		if login == name {
+			delete(taken, name)
+		}
+	}
 	if a, ok := f.(*aliased); ok {
 		f = a.Forge
 	}
-	return &aliased{Forge: f, names: m}
+	return &aliased{Forge: f, names: m, taken: taken}
 }
+
+// Outside marks a login that isn't the roster's but spells one of its names
+// (a GitHub user called bob, where Bob is bob-dev[bot]): it can't pass for the
+// persona, and it isn't a login anyone could have.
+const Outside = "[outside]"
 
 // Unwrap is the Forge F wraps, if F is WithAccounts', else F.
 func Unwrap(f Forge) Forge {
@@ -35,11 +48,14 @@ func Unwrap(f Forge) Forge {
 type aliased struct {
 	Forge
 	names map[string]string
+	taken map[string]bool // the names logins are turned into
 }
 
 func (a *aliased) user(u *User) {
 	if n, ok := a.names[u.Login]; ok {
 		u.Login = n
+	} else if a.taken[u.Login] {
+		u.Login += Outside
 	}
 }
 

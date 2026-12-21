@@ -56,8 +56,11 @@ func NewRoster(p *portfolio.Portfolio) Roster {
 		accounts: map[string]bool{p.Dispatcher: true}, noCheckout: map[string]bool{}, roles: map[string]string{},
 		names: p.Names,
 	}
-	for _, a := range p.Accounts {
+	// The forge reports the roster's logins by name (forgeapi.WithAccounts), so
+	// both count: a persona's login, and the name it is read as.
+	for name, a := range p.Accounts {
 		r.accounts[a] = true
+		r.accounts[name] = true
 	}
 	for name, s := range p.Stages {
 		if !s.HasCheckout() {

@@ -45,6 +45,18 @@ func TestRoster(t *testing.T) {
 	assert.Equal(t, PM, r.StagePersona("backlog"))
 }
 
+// On GitHub a persona's login is its App's bot, and the forge reports it by name:
+// an outside PR check (intake, community) sees "bob", which is the roster's.
+func TestRosterMemberByName(t *testing.T) {
+	p := labPortfolio()
+	p.Accounts = map[string]string{Dev: "bob1-acme-dev[bot]"}
+	r := NewRoster(p)
+	assert.True(t, r.Member(Dev))
+	assert.True(t, r.Member("bob1-acme-dev[bot]"))
+	assert.False(t, r.Member("bob[outside]"))
+	assert.False(t, r.Member("alice"))
+}
+
 func TestRosterNames(t *testing.T) {
 	p := labPortfolio()
 	p.Stages["pm"] = portfolio.Stage{Persona: "picard"}
