@@ -58,8 +58,8 @@ either. Public suggests `oss` and starts outside PRs on `auto` (below); Private
 suggests `private`, starts them on `requested`, and never replies on issues.
 
 The **owner** is the organization or user whose repositories guppi works. Under *More options* is the inbox: a private
-repository, `ops-<portfolio>` by default, where guppi files its run records and
-weekly digest.
+repository, `ops-<portfolio>` by default, where guppi files its [run
+records](run-records.md) and a digest twice a day.
 
 ![The portfolio step](images/setup-2-portfolio.png)
 

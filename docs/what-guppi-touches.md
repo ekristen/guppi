@@ -58,7 +58,7 @@ label it reset keeps its new color and description.
 ### The inbox
 
 A private repository, `<owner>/ops-<portfolio>` by default, where guppi files a
-record of each run and the weekly digest. Setup creates it with `gh`, as you,
+[record of each run](run-records.md) and the digest. Setup creates it with `gh`, as you,
 if it doesn't exist. Add it to every App's installation.
 **Undo:** `gh repo delete <owner>/ops-<portfolio>`.
 

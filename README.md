@@ -37,8 +37,10 @@ policy says to.
 - **The author never approves its own work.** A change goes from the developer to
   a reviewer and then to QA, and either can send it back, a few rounds at most.
 - **No model in the dispatcher.** guppi itself is deterministic: the same labels
-  always give the same next move, and every run is filed as a record in a private
-  inbox repository, with a weekly digest.
+  always give the same next move.
+- **Every run leaves a record.** Which agents worked an item, what each cost, and
+  which decisions a person made, filed in a private inbox repository, with a
+  digest twice a day ([below](#every-run-leaves-a-record)).
 - **It stays inside your Claude subscription.** guppi watches the 5-hour and 7-day
   windows, stops launching past one line and pauses boxes past another.
 - **It's careful with strangers.** Pull requests from outside the team get a
@@ -47,6 +49,36 @@ policy says to.
 - **It sets up in about fifteen minutes.** A browser wizard makes the GitHub Apps,
   the labels, the secrets and the inbox, and [lists everything it
   touches](docs/what-guppi-touches.md), with how to undo each.
+
+## Every run leaves a record
+
+When an item is done, guppi files a **run record** for it in the portfolio's
+private inbox: every box that worked on it, what each cost against your Claude
+subscription, the issues filed along the way, and each decision a person made.
+guppi builds it from what it can check (the boxes, the discobox proxy's log of
+their requests, the issue's timeline), not from what the agents say about
+themselves. Trimmed, from a real run with the names changed:
+
+> **Run record: acme/widget#1137**: Migrate RDS Instance to AWS SDK V2
+>
+> | started | persona | stage | event | box |
+> |---|---|---|---|---|
+> | 12-18 14:01 | khan | pm | triage | `sbx_wvzr3a92bdc2v3nn` |
+> | 12-18 14:04 | khan | pm | answer | `sbx_4jvmyt5e40mnm7j8` |
+> | 12-18 14:06 | bob | implement |  | `sbx_hj06f2msz88zkscq` |
+> | 12-18 14:38 | garfield | review |  | `sbx_cxy6075v2pe8vp8f` |
+> | 12-18 14:41 | mulder | qa |  | `sbx_btwzthfverja0jnk` |
+>
+> 5 boxes, 118 requests: 8.4k input, 82.4k output, 9.58M cache read, 495.3k cache write tokens.
+> Windows: 5h +4% (22%→26%), 7d +0% (16%→16%).
+>
+> **Decisions**
+> - 12-18 14:00 status/triage by alice
+> - 12-18 14:05 status/implement by alice (`approve`)
+> - 12-18 14:53 merged on alice's approval
+
+[Run records](docs/run-records.md) has the whole record, what each part means, the
+agents' private notes, and the digest.
 
 ## How the pieces fit
 
@@ -91,6 +123,8 @@ guppi --portfolio oss web             # watch it work (or: tui)
   label and secret it creates, and how to undo each.
 - **[Policy](docs/policy.md):** how much it does on its own, and how to loosen it
   over time.
+- **[Run records](docs/run-records.md):** what guppi files for every item, and
+  the digest.
 - **[Skills](docs/skills.md):** add your own, or change the ones guppi ships.
 
 > **Looking for the old guppi?** The tmux tool ("all tmux sessions, all agents, one
@@ -136,8 +170,8 @@ actions: a comment (`build`), a label, a review, a merge.
 - A **persona** is an agent: its identity, voice, rules and skills, compiled into
   the instructions its box gets. guppi ships five role personas and its own
   characters, and setup can name yours from a cast.
-- The **inbox** is a private repository per portfolio, where guppi files run
-  records and a weekly digest.
+- The **inbox** is a private repository per portfolio, where guppi files [run
+  records](docs/run-records.md) and a digest twice a day.
 
 ## Configuration
 

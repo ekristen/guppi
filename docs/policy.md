@@ -138,7 +138,7 @@ policy:
 A path that works:
 
 1. **Careful** for the first week or two. Watch what the PM's plans and the
-   developer's PRs look like, in `guppi tui` or `guppi web` and the weekly digest
+   developer's PRs look like, in `guppi tui` or `guppi web` and the digest
    in the inbox.
 2. `mode: shadow`: the PM says what it *would* authorize without doing it. Compare
    with what you authorized.
