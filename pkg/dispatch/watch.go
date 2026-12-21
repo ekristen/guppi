@@ -185,7 +185,7 @@ func (d *Dispatcher) Watch(ctx context.Context, o WatchOptions) (err error) {
 			}
 		}()
 	}
-	d.sayf("watch: portfolio %s, every %ds, at most %d working boxes", d.P.Owner, int(o.Every.Seconds()), limit)
+	d.sayf("watch: portfolio %s (%s), every %ds, at most %d working boxes", d.P.Name, d.P.Owner, int(o.Every.Seconds()), limit)
 	if o.UsageWatch && !o.Once {
 		// On its own clock, as `claude-usage watch` runs: a pass can wait minutes
 		// on a box, and the usage watch must not wait with it.
