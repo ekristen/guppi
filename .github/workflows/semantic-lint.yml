@@ -1,7 +1,9 @@
 name: semantic-lint
 
+# pull_request, not pull_request_target: it only reads the title, so it needs
+# no secrets, and pull_request_target runs here fail at startup.
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - edited
