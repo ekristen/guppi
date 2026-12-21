@@ -19,7 +19,7 @@
   {"name": "class/chore", "color": "A2845E", "exclusive": true, "description": "Maintenance, dependencies, build, release plumbing."},
   {"name": "class/question", "color": "D876E3", "exclusive": true, "description": "Someone asking how something works. No change requested yet."},
   {"name": "class/security", "color": "B60205", "exclusive": true, "description": "Touches a security control or reports a weakness in one. Not a severity."},
-  {"name": "class/compliance", "color": "7057FF", "exclusive": true, "description": "Touches a CJIS 5.9.5 control, the audit chain, or a C2PA claim. Not a severity."},
+  {"name": "class/compliance", "color": "7057FF", "exclusive": true, "description": "Touches a compliance control or an audit trail. Not a severity."},
   {"name": "needs/scope", "color": "FEF2C0", "exclusive": false, "description": "No definition of done yet. Ranked, not buildable. A filed plan removes it."},
   {"name": "needs/repro", "color": "F9D0C4", "exclusive": false, "description": "Looks real, but not confirmed from the report alone."},
   {"name": "needs/info", "color": "FFF5B1", "exclusive": false, "description": "Too vague to classify or act on. The reporter has to say more."},
