@@ -1,47 +1,116 @@
 # guppi
 
-guppi works the issues and pull requests on your repositories with a small cast of
-AI agents, and keeps a person in charge of what matters. A PM triages and plans, a
-researcher digs, QA reproduces and verifies, a developer writes the fix, and a
-reviewer reviews it. Each agent runs in its own discobox sandbox and acts on the
-forge (GitHub, or a Forgejo) as its own account, allowed only what its job needs.
+[![release](https://img.shields.io/github/v/release/ekristen/guppi)](https://github.com/ekristen/guppi/releases)
+[![tests](https://github.com/ekristen/guppi/actions/workflows/tests.yml/badge.svg)](https://github.com/ekristen/guppi/actions/workflows/tests.yml)
+[![license](https://img.shields.io/github/license/ekristen/guppi)](LICENSE)
 
-guppi itself is the dispatcher, and deterministic: no model runs in it. It reads
-the `status/*` labels, launches the agent that holds each stage, turns their
-verdicts into label moves, runs the merge gate, keeps within your Claude
-subscription's limits, and files a record of every run. Anything outside its rules
-goes to the PM, and anything the policy doesn't allow goes to you.
+**A small team of AI agents that works your issues and pull requests, with you in
+charge.** A PM triages and plans, a researcher digs, QA reproduces and verifies, a
+developer writes the fix, and a reviewer reviews it. Each agent runs in its own
+sandbox and acts on GitHub (or a Forgejo) as its own account. guppi is the
+dispatcher between them: it moves the work along, and stops for you wherever your
+policy says to.
+
+![guppi web: a shift on the board](docs/images/web-shift.png)
+
+> [!IMPORTANT]
+> **guppi runs its agents in [discobox](https://discobox.ai), and only in discobox,
+> for now.** Every agent is a discobox box, and discobox holds each agent's
+> credentials. Launches that check out a repository also need discobox's
+> `--git-credentials=secret:NAME`, proposed upstream in
+> [discobox-ai/discobox#2698](https://github.com/discobox-ai/discobox/pull/2698);
+> until that lands, they need a discobox built with it
+> ([ekristen/discobox `fork-main`](https://github.com/ekristen/discobox/tree/fork-main)).
+
+## Why guppi
+
+- **The work happens where your team already looks.** Agents take issues by label,
+  open pull requests, review them and comment, all on the forge. There's no chat
+  window to babysit, and everything they do is in the issue's history.
+- **You decide what matters.** Nothing is built until you (or the PM, if you let
+  it) authorize it, and nothing merges unless you merge it or your policy lets
+  guppi's merge gate do it. Policy goes from *Careful* to *Hands-off*, one setting
+  at a time.
+- **Each agent can do only its own job.** Every agent is a separate GitHub App with
+  only the permissions its role needs, in its own sandbox. The reviewer can't
+  push, the developer can't merge, and the researcher can't touch code.
+- **The author never approves its own work.** A change goes from the developer to
+  a reviewer and then to QA, and either can send it back, a few rounds at most.
+- **No model in the dispatcher.** guppi itself is deterministic: the same labels
+  always give the same next move, and every run is filed as a record in a private
+  inbox repository, with a weekly digest.
+- **It stays inside your Claude subscription.** guppi watches the 5-hour and 7-day
+  windows, stops launching past one line and pauses boxes past another.
+- **It's careful with strangers.** Pull requests from outside the team get a
+  safety read, and no agent runs on one until someone you trust asks for it.
+  Dependency bots can be left out.
+- **It sets up in about fifteen minutes.** A browser wizard makes the GitHub Apps,
+  the labels, the secrets and the inbox, and [lists everything it
+  touches](docs/what-guppi-touches.md), with how to undo each.
+
+## How the pieces fit
+
+```mermaid
+flowchart LR
+    you(["You"])
+    usage["Claude subscription<br/>usage windows"]
+    guppi["guppi watch<br/>the dispatcher, no model"]
+    subgraph forge["GitHub or Forgejo"]
+        direction TB
+        issues["issues and pull requests<br/>status/* labels"]
+        inbox["inbox repository<br/>run records · digest"]
+    end
+    subgraph discobox["discobox"]
+        agents["one box per stage:<br/>PM · Researcher · QA<br/>Developer · Reviewer"]
+    end
+    you -- "labels, comments,<br/>reviews, merges" --> issues
+    usage -. "launch gate" .-> guppi
+    guppi -- "reads and moves labels,<br/>runs the merge gate" --> issues
+    guppi -- "launches" --> agents
+    guppi -- "files" --> inbox
+    agents -- "each as its own App:<br/>comments, commits, PRs, reviews" --> issues
+```
+
+## Get started
+
+Download a release from [GitHub releases](https://github.com/ekristen/guppi/releases)
+(Linux and macOS, amd64 and arm64), or build it with `make install`. You also need
+discobox running on the same machine with a Claude subscription, `gh` logged in,
+and permission to create GitHub Apps on the account or organization whose
+repositories guppi will work.
+
+```sh
+guppi config init --web               # the setup wizard, in your browser
+guppi --portfolio oss doctor          # what's left before it can run
+guppi --portfolio oss watch           # the dispatcher
+guppi --portfolio oss web             # watch it work (or: tui)
+```
+
+- **[Getting started](docs/getting-started.md):** the wizard, step by step.
+- **[What guppi touches](docs/what-guppi-touches.md):** every App, permission,
+  label and secret it creates, and how to undo each.
+- **[Policy](docs/policy.md):** how much it does on its own, and how to loosen it
+  over time.
+- **[Skills](docs/skills.md):** add your own, or change the ones guppi ships.
 
 > **Looking for the old guppi?** The tmux tool ("all tmux sessions, all agents, one
 > interface", releases up to v0.1.3-beta.2) has moved to
-> [ekristen/guppi-tmux](https://github.com/ekristen/guppi-tmux). This repository is
-> the dispatcher that replaced it.
-
-## Start here
-
-- **[Getting started](docs/getting-started.md):** set up a portfolio in a browser
-  wizard (`guppi config init --web`), about fifteen minutes.
-- **[What guppi touches](docs/what-guppi-touches.md):** every App, permission,
-  label and secret it creates, and how to undo each.
-- **[Policy](docs/policy.md):** how much it does on its own, from Careful to
-  Hands-off, and how to loosen it over time.
-
-```sh
-make install                          # guppi into ~/.bin
-guppi config init --web               # the setup wizard
-guppi --portfolio oss watch           # the dispatcher
-guppi --portfolio oss tui             # what it's doing (or: web)
-```
+> [ekristen/guppi-tmux](https://github.com/ekristen/guppi-tmux).
 
 ## How it works
 
 Work moves through labels on the issue, and each status has one holder:
 
-```
-triage ──▶ backlog ──▶ implement ──▶ review ──▶ qa ──▶ merge ──▶ done
- the PM    authorized   developer    reviewer   QA     a person,
-           by you or               ◀── sent back ──┘   or guppi's gate
-           the PM
+```mermaid
+flowchart LR
+    triage["triage<br/><i>the PM</i>"] --> backlog["backlog<br/><i>authorized by you<br/>or the PM</i>"]
+    backlog --> implement["implement<br/><i>developer</i>"]
+    implement --> review["review<br/><i>reviewer</i>"]
+    review --> qa["qa<br/><i>QA</i>"]
+    qa --> merge["merge<br/><i>you, or guppi's gate</i>"]
+    merge --> done["done"]
+    review -. "sent back" .-> implement
+    qa -. "sent back" .-> implement
 ```
 
 Around that line:
@@ -166,12 +235,10 @@ defaults to `~/.local/state/guppi`: the box log, the usage ledger, the watch loc
 and the control socket. `GUPPI_STATE` moves the box log. Only one watch runs at a
 time. `hack/systemd` has units for running the watch as a service.
 
-## Install
+## Verifying a release
 
-Download a release from
-[GitHub releases](https://github.com/ekristen/guppi/releases) (Linux and macOS,
-amd64 and arm64; the macOS binaries are signed and notarized), or build it with
-`make install`. Every file is signed with Sigstore; to check one:
+Every release file is signed with Sigstore, and the macOS binaries are signed and
+notarized. To check a download:
 
 ```sh
 cosign verify-blob guppi-vX.Y.Z-linux-amd64.tar.gz \
@@ -179,11 +246,6 @@ cosign verify-blob guppi-vX.Y.Z-linux-amd64.tar.gz \
   --certificate-identity-regexp '^https://github.com/ekristen/guppi/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
-
-Releases go through [release-please](https://github.com/googleapis/release-please):
-it keeps an open release PR that collects what's been merged to `main` (the next
-version, from the conventional commits, and the changelog). Merging that PR tags
-the release, and goreleaser builds and signs the binaries for it.
 
 ## Development
 
@@ -227,3 +289,12 @@ pkg/extend      YAML files that extend another
 ```
 
 Design notes, with the reasoning behind each part, are in [`docs/design/`](docs/design/).
+
+Releases go through [release-please](https://github.com/googleapis/release-please):
+it keeps an open release PR that collects what's merged to `main`, with the next
+version (from the conventional commits) and the changelog. Merging that PR tags
+the release, and goreleaser builds and signs the binaries.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
