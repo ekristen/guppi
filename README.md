@@ -121,6 +121,8 @@ guppi --portfolio oss web             # watch it work (or: tui)
 - **[Getting started](docs/getting-started.md):** the wizard, step by step.
 - **[What guppi touches](docs/what-guppi-touches.md):** every App, permission,
   label and secret it creates, and how to undo each.
+- **[Labels and commands](docs/labels.md):** what every label means, what it
+  triggers, and the one-word comments you steer it with.
 - **[Policy](docs/policy.md):** how much it does on its own, and how to loosen it
   over time.
 - **[Run records](docs/run-records.md):** what guppi files for every item, and
@@ -158,7 +160,8 @@ Around that line:
   and `status/declined`, plus `needs/*` labels for what an item waits on.
 
 A send-back from review or QA returns the item to the developer, a few rounds at
-most.
+most. [Labels and commands](docs/labels.md) has every label, what it triggers, and
+what you do to move an item.
 
 The dispatcher's whole job is the table between those labels: whom to launch,
 when, on which model, and what a verdict means. Your decisions are ordinary forge

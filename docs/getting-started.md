@@ -159,6 +159,8 @@ guppi --portfolio oss tui        # or `web`: what it's doing
 
 Then label one small issue `status/triage`. The PM triages it and writes a plan;
 under Careful, comment `build` on it to authorize the build. The agents take it
-from there to a pull request waiting for you.
+from there to a pull request waiting for you. [Labels and
+commands](labels.md) lists every label and command, and what each one triggers;
+`status/triage` is for issues, and an outside PR takes `review/requested` instead.
 
 To stop everything new from launching at once: `guppi --portfolio oss pause`.
