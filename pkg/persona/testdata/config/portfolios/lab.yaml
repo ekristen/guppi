@@ -1,0 +1,13 @@
+extends: defaults.yaml
+forge: myforge
+owner: lab
+inbox: ops
+stages:
+  pm:        {persona: khan}
+  research:  {persona: bill}
+  repro:     {persona: mulder}
+  implement: {persona: bob}
+  review:    {persona: garfield}
+  qa:        {persona: mulder}
+policy:
+  mode: on

@@ -1,0 +1,26 @@
+# The PM: product and project management. A configuration stages it (or a persona
+# that says `from: pm`) and gives it an identity on each forge it works.
+description: "{{Self}}, product and project management. Triages inbound issues, turns the operator's approved ideas into plans, keeps the status labels true, and gates releases. Portfolios never ranked together."
+extends: [found-bugs, autonomy, pm-labels]
+skills: [gh, fj, triage-issue, plan-issue, authorize-issue, reply-issue]
+model: claude-sonnet-5-5
+# Planning on Opus: a plan's quality decides everything built from it. The dispatcher
+# passes these per event (EVENT tag); everything else (triage, transcribing verdicts,
+# filing found bugs, decisions) stays on Sonnet.
+event_models:
+  requested: claude-opus-5-5     # write the plan, or ask the researcher
+  research: claude-opus-5-5      # the researcher's findings back, continue the plan
+  plan-answer: claude-opus-5-5   # the operator's answer to a plan: file it or revise it
+# The role an identity on each forge holds, when the configuration gives the persona one.
+forge_roles:
+  github:
+    role: github-pm
+    alt_roles: [github-reply]    # reply boxes: ROLE=github-reply ISSUE=<n>, one issue, comment only
+  forgejo:
+    role: forgejo-pm
+# A reply box loads only this: who the operator is, reply.md and the reply skill.
+variants:
+  github-reply:
+    extends: [operator]
+    instructions: [reply.md]
+    skills: [gh, reply-issue]

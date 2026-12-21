@@ -1,0 +1,41 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "NoAccountBillingOrCommitments",
+      "Effect": "Deny",
+      "Action": [
+        "organizations:LeaveOrganization", "account:*", "billing:*", "payments:*",
+        "tax:*", "aws-portal:*", "invoicing:*",
+        "cloudtrail:StopLogging", "cloudtrail:DeleteTrail", "cloudtrail:UpdateTrail",
+        "ec2:Purchase*", "ec2:AcceptReservedInstancesExchangeQuote",
+        "ec2:CreateCapacityReservation*", "ec2:AllocateHosts",
+        "rds:PurchaseReservedDBInstancesOffering",
+        "elasticache:PurchaseReservedCacheNodesOffering",
+        "redshift:PurchaseReservedNodeOffering", "es:PurchaseReserved*",
+        "dynamodb:PurchaseReservedCapacityOfferings", "savingsplans:*",
+        "shield:CreateSubscription", "route53domains:*", "aws-marketplace:*",
+        "outposts:*", "snowball:*", "directconnect:*",
+        "bedrock:CreateProvisionedModelThroughput"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": { "aws:PrincipalArn": "arn:aws:iam::*:role/OrganizationAccountAccessRole" }
+      }
+    },
+    {
+      "Sid": "OnlyUsEast1",
+      "Effect": "Deny",
+      "NotAction": [
+        "iam:*", "sts:*", "organizations:*", "s3:ListAllMyBuckets", "s3:GetBucketLocation",
+        "cloudfront:*", "route53:*", "waf:*", "support:*", "budgets:*", "ce:*",
+        "health:*", "tag:GetResources", "account:*", "billing:*", "aws-portal:*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": { "aws:RequestedRegion": "us-east-1" },
+        "ArnNotLike": { "aws:PrincipalArn": "arn:aws:iam::*:role/OrganizationAccountAccessRole" }
+      }
+    }
+  ]
+}

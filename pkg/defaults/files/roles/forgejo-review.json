@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "description": "Reviewer or verifier (QA) on Forgejo: read, clone read-only, comment on PRs and issues. No review submission (so no approve), no push, no merge, no labels.",
+  "parameters": {
+    "owner": {"type": "pathSegment"},
+    "repo": {"type": "pathSegment"}
+  },
+  "routes": [
+    {
+      "hosts": ["${forgejo_host}"],
+      "paths": [
+        "/api/v1/repos/${owner}/${repo}",
+        "/api/v1/repos/${owner}/${repo}/**",
+        "/api/v1/user",
+        "/api/v1/version"
+      ],
+      "methods": ["GET"]
+    },
+    {
+      "hosts": ["${forgejo_host}"],
+      "paths": ["/${owner}/${repo}.git/info/refs"],
+      "methods": ["GET"]
+    },
+    {
+      "hosts": ["${forgejo_host}"],
+      "paths": ["/${owner}/${repo}.git/git-upload-pack"],
+      "methods": ["POST"]
+    },
+    {
+      "hosts": ["${forgejo_host}"],
+      "paths": ["/api/v1/repos/${owner}/${repo}/issues/*/comments"],
+      "methods": ["POST"]
+    },
+    {
+      "hosts": ["${forgejo_host}"],
+      "paths": ["/api/v1/repos/*/*/pulls/*/merge", "/api/v1/repos/*/*/pulls/*/reviews/**"],
+      "blocked": true,
+      "methods": ["POST", "PUT", "PATCH", "DELETE"]
+    }
+  ]
+}

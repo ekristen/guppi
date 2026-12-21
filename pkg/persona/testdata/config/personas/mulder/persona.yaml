@@ -1,0 +1,4 @@
+description: Mulder, QA.
+identity:
+  forgejo: {role: forgejo-review}
+  github: {account: "mulder-x[bot]", role: github-qa}

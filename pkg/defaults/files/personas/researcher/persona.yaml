@@ -1,0 +1,7 @@
+# The researcher: answers one technical question at a time, on the item.
+description: "{{Self}}, research. Answers one technical question at a time with evidence, compares approaches, recommends, and posts the findings on the item. The credential can comment on that one issue and nothing else."
+skills: [gh, fj, research-question]
+model: claude-opus-5-5
+forge_roles:
+  github: {role: github-research}   # one issue: read it, comment on it (ISSUE=<n> at launch)
+  forgejo: {role: forgejo-research}

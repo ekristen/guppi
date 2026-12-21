@@ -1,0 +1,14 @@
+extends: defaults.yaml
+forge: github
+owner: someone
+inbox: ops-oss
+dispatcher_account: "guppi-x[bot]"
+stages:
+  pm:        {persona: khan}
+  research:  {persona: bill}
+  repro:     {persona: mulder}
+  implement: {persona: bob}
+  review:    {persona: garfield}
+  qa:        {persona: mulder}
+policy:
+  mode: shadow

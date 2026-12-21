@@ -1,0 +1,4 @@
+description: Bob, a developer.
+identity:
+  forgejo: {role: forgejo-deliver}
+  github: {account: "bob-x[bot]", role: github-deliver}

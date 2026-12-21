@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "description": "Researcher: read one issue and its comments, and post comments on that issue only. REST only (GraphQL can't be confined to one issue). No repository contents, no git, no labels, no PRs. Everything else the researcher reads is the open web. Private notes: comments on the item's notes issue in the portfolio's inbox, and can't read it.",
+  "parameters": {
+    "owner": {"type": "pathSegment"},
+    "repo": {"type": "pathSegment"},
+    "issue": {"type": "pathSegment"},
+    "inbox": {"type": "pathSegment"},
+    "notes": {"type": "pathSegment"}
+  },
+  "routes": [
+    {
+      "hosts": ["api.github.com"],
+      "methods": ["GET"],
+      "paths": [
+        "/repos/${owner}/${repo}/issues/${issue}",
+        "/repos/${owner}/${repo}/issues/${issue}/comments",
+        "/repos/${owner}/${repo}/issues/${issue}/timeline"
+      ]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "methods": ["POST"],
+      "paths": ["/repos/${owner}/${repo}/issues/${issue}/comments"]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "methods": ["POST"],
+      "paths": ["/repos/${owner}/${inbox}/issues/${notes}/comments"]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "methods": ["POST", "PUT", "PATCH", "DELETE"],
+      "paths": ["/repos/*/*/pulls/*/reviews/**", "/repos/*/*/pulls/*/merge"],
+      "blocked": true
+    }
+  ]
+}

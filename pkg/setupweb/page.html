@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>guppi setup</title>
+<style>
+  :root { color-scheme: light dark;
+    --fg: #17191c; --muted: #5f6672; --faint: #8a919c; --line: #dfe2e7; --bg: #f7f8fa; --card: #fff;
+    --accent: #2f5fd0; --accent-soft: #e8eefc; --bad: #c0392b; --ok: #1f8a4c; --warn: #b26a00; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.05); }
+  @media (prefers-color-scheme: dark) { :root {
+    --fg: #e7e9ec; --muted: #a0a7b2; --faint: #747c88; --line: #2e333a; --bg: #121417; --card: #1a1d21;
+    --accent: #7ea2f8; --accent-soft: #1d2840; --bad: #f2776a; --ok: #4fc27d; --warn: #e0a04a; --shadow: none; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+  header { display: flex; align-items: baseline; gap: .75rem; margin-bottom: 1.5rem; }
+  header h1 { font-size: 1.35rem; margin: 0; letter-spacing: -.01em; }
+  header .root { color: var(--faint); font-size: .8rem; font-family: ui-monospace, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rail { display: flex; gap: .35rem; margin-bottom: 1.5rem; }
+  .rail div { flex: 1; height: 4px; border-radius: 2px; background: var(--line); transition: background .25s; }
+  .rail div.on { background: var(--accent); }
+  .stepname { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 .3rem; }
+  h2 { font-size: 1.5rem; margin: 0 0 .4rem; letter-spacing: -.015em; }
+  p.sub { color: var(--muted); margin: 0 0 1.4rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.2rem; box-shadow: var(--shadow); }
+  .choice { display: block; cursor: pointer; transition: border-color .15s, box-shadow .15s; position: relative; }
+  .choice:hover { border-color: var(--accent); }
+  .choice.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .choice.sel::after { content: "✓"; position: absolute; top: .8rem; right: 1rem; color: var(--accent); font-weight: 700; }
+  .choice h3 { margin: 0 0 .2rem; font-size: 1.05rem; }
+  .choice p { margin: 0; color: var(--muted); font-size: .9rem; }
+  .big { padding: 1.4rem 1.5rem; }
+  .big h3 { font-size: 1.25rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: .8rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .55rem; }
+  .chip { font-size: .75rem; padding: .1rem .5rem; border-radius: 99px; background: var(--accent-soft); color: var(--fg); white-space: nowrap; }
+  .chip b { font-weight: 600; }
+  .link { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+  .small { font-size: .875rem; }
+  label { display: block; font-weight: 550; margin: 1.1rem 0 .3rem; }
+  label .opt { color: var(--faint); font-weight: 400; }
+  input[type=text], textarea { width: 100%; font: inherit; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); }
+  input[type=text]:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  textarea { min-height: 5rem; resize: vertical; }
+  .hint { color: var(--muted); font-size: .84rem; margin: .3rem 0 0; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+  .seg button { border: 0; background: none; font: inherit; padding: .5rem 1.1rem; cursor: pointer; color: var(--muted); }
+  .seg button.sel { background: var(--accent); color: #fff; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; }
+  .btn { font: inherit; font-weight: 600; padding: .65rem 1.3rem; border-radius: 9px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: #fff; text-decoration: none; display: inline-block; }
+  .btn.ghost { background: transparent; color: var(--accent); }
+  .btn.plain { background: transparent; border-color: transparent; color: var(--muted); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .errors { border: 1px solid var(--bad); color: var(--bad); border-radius: 10px; padding: .7rem 1rem; margin: 0 0 1rem; }
+  .errors ul { margin: .2rem 0 0; padding-left: 1.2rem; }
+  dl.sum { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.2rem; margin: 0; }
+  dl.sum dt { color: var(--muted); }
+  dl.sum dd { margin: 0; }
+  details summary { cursor: pointer; color: var(--muted); }
+  pre { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; overflow: auto; font-size: .78rem; max-height: 22rem; white-space: pre-wrap; }
+  .apps { display: grid; gap: .55rem; margin: 1rem 0; }
+  .app { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; align-items: center; padding: .75rem 1rem; }
+  .app .n { font-weight: 600; }
+  .app .who { color: var(--muted); font-weight: 400; }
+  .app .why { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; }
+  .app .perms { grid-column: 1 / -1; font-size: .8rem; margin-top: .25rem; }
+  .app .perms > div { margin-top: .15rem; }
+  .pk { display: inline-block; min-width: 6.2rem; font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--faint); }
+  .pk.w { color: var(--warn); }
+  .app .perm { grid-column: 1 / -1; color: var(--faint); font-size: .75rem; font-family: ui-monospace, monospace; }
+  .badge { font-size: .75rem; font-weight: 600; padding: .15rem .6rem; border-radius: 99px; background: var(--line); color: var(--muted); }
+  .badge.creating, .badge.installing { background: var(--accent-soft); color: var(--accent); }
+  .badge.made, .badge.have { background: var(--accent-soft); color: var(--fg); }
+  .badge.installed { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+  .badge.failed { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+  .waiting { border: 2px solid var(--accent); text-align: center; padding: 1.4rem; margin: 1rem 0; }
+  .waiting p { margin: 0 0 .8rem; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .bad { color: var(--bad); font-weight: 600; }
+  ol.next li { margin: .45rem 0; }
+  code { font-family: ui-monospace, monospace; font-size: .86em; background: var(--accent-soft); padding: .05rem .3rem; border-radius: 4px; }
+  .hidden { display: none !important; }
+  select { width: 100%; font: inherit; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); }
+  .choice.serious.sel { border-color: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 25%, transparent); }
+  .choice.serious.sel::after { color: var(--warn); }
+  .choice dl.sum { grid-template-columns: 1fr; gap: 0; }
+  .choice dl.sum dt { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--faint); margin-top: .45rem; }
+  .row { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; }
+  .stack > * + * { margin-top: .8rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>guppi setup</h1><span class="root" title="{{.Root}}">{{.Root}}</span></header>
+  <div class="rail" id="rail"></div>
+  <div id="app"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var T = {{.Token}};
+  var D = {{.Data}};
+  var app = document.getElementById("app"), rail = document.getElementById("rail");
+  var ROLES = [["pm", "PM"], ["researcher", "Researcher"], ["qa", "QA"], ["developer", "Developer"], ["reviewer", "Reviewer"]];
+
+  var A = { forge: "github", forge_host: "", owner: "", portfolio: "oss", portfolioTouched: false, inbox: "",
+            mode: "me", login: "", operator: "", approvers: "", reviewers: "", name: "", voice: "",
+            cast: "roles", names: {}, commit: true,
+            policy: "careful", intake: "label", intake_per_day: "10", intake_since: "", max_in_flight: "2",
+            merge_method: "squash", trusted_authors: "", protected: D.protected.join("\n"),
+            kind: "public", community: "auto", communityTouched: false, community_since: "", community_ignore: D.ignore.join(", ") };
+  // The portfolio name the kind suggests, until one is typed.
+  function suggested() { return A.kind === "private" ? "private" : A.forge === "github" ? "oss" : "lab"; }
+  var errors = [];
+
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    for (var k in (attrs || {})) {
+      var v = attrs[k];
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k.indexOf("on") === 0) el.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) el.setAttribute(k, v === true ? "" : v);
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c == null || c === false) continue;
+      [].concat(c).forEach(function (x) { el.appendChild(typeof x === "string" ? document.createTextNode(x) : x); });
+    }
+    return el;
+  }
+  function field(key, label, opts) {
+    opts = opts || {};
+    var input = h(opts.area ? "textarea" : "input", { type: "text", id: key, placeholder: opts.ph || "",
+      oninput: function (e) { A[key] = e.target.value; if (opts.on) opts.on(); } });
+    input.value = A[key] || "";
+    return h("div", null, h("label", { for: key }, label, opts.optional ? h("span", { class: "opt" }, " (optional)") : null),
+      input, opts.hint ? h("p", { class: "hint" }, opts.hint) : null);
+  }
+  function post(path, data) {
+    var body = new URLSearchParams(); body.set("t", T);
+    for (var k in data) body.set(k, data[k]);
+    return fetch(path, { method: "POST", body: body }).then(function (r) { return r.json(); });
+  }
+
+  // The questions.
+  var steps = [
+    { id: "forge", label: "Forge", render: function () {
+        var gh = A.forge === "github";
+        return [
+          h("h2", null, "Where does your code live?"),
+          h("p", { class: "sub" }, "guppi works issues and pull requests on a forge, as a cast of agents, each with its own account."),
+          h("div", { class: "card choice big" + (gh ? " sel" : ""), onclick: function () { A.forge = "github"; if (!A.portfolioTouched) A.portfolio = suggested(); draw(); } },
+            h("h3", null, "GitHub"), h("p", null, "Each agent gets its own GitHub App, made in two clicks. Recommended.")),
+          h("p", { class: "small", style: "margin-top:1rem" }, gh
+            ? h("button", { class: "link", onclick: function () { A.forge = "forgejo"; if (!A.portfolioTouched) A.portfolio = suggested(); draw(); } }, "Using a Forgejo instead?")
+            : h("button", { class: "link", onclick: function () { A.forge = "github"; if (!A.portfolioTouched) A.portfolio = suggested(); draw(); } }, "Back to GitHub")),
+          gh ? null : h("div", { class: "card", style: "margin-top:.6rem" },
+            field("forge_host", "Forgejo host", { ph: "forge.example.com", hint: "Each agent is a machine user there; you make the users and their tokens." }))
+        ];
+      }, valid: function () { return A.forge === "github" || A.forge_host.trim() !== ""; } },
+
+    { id: "where", label: "Portfolio", render: function () {
+        function kind(id, title, blurb) {
+          return h("div", { class: "card choice" + (A.kind === id ? " sel" : ""), onclick: function () {
+              A.kind = id;
+              if (!A.portfolioTouched) A.portfolio = suggested();
+              if (!A.communityTouched) A.community = id === "private" ? "requested" : "auto";
+              draw(); } },
+            h("h3", null, title), h("p", null, blurb));
+        }
+        return [
+          h("h2", null, "What will guppi work on?"),
+          h("p", { class: "sub" }, "A portfolio is a set of repositories under one owner, with its own policy."),
+          h("div", { class: "grid" },
+            kind("public", "Public", "Open source: anyone can open issues and pull requests."),
+            kind("private", "Private", "Not open source, or anything else.")),
+          h("p", { class: "hint" }, "This only picks the suggested name below and the starting settings, which you can change; nothing else depends on it. A GitHub portfolio can be either."),
+          field("owner", "Owner", { ph: A.forge === "github" ? "your-org or your-username" : "an organization", on: refreshNext,
+            hint: A.forge === "github" ? "The organization or user whose repositories guppi works. Installing its Apps on a repository puts it in scope." : "The organization whose repositories guppi works." }),
+          field("portfolio", "Portfolio name", { ph: suggested(), on: function () { A.portfolioTouched = true; refreshNext(); },
+            hint: "Suggested from the choice above; any name works. Lowercase letters, digits and dashes." }),
+          h("details", { style: "margin-top:1rem" }, h("summary", null, "More options"),
+            field("inbox", "Inbox repository", { optional: true, ph: "ops-" + (A.portfolio || "oss"),
+              hint: "A private repository under the owner for guppi's run records and digests. guppi makes it with gh." }))
+        ];
+      }, valid: function () { return A.owner.trim() !== "" && /^[a-z0-9][a-z0-9-]*$/.test(A.portfolio.trim()); } },
+
+    { id: "who", label: "Who decides", render: function () {
+        var me = A.mode === "me";
+        var seg = h("div", { class: "seg" },
+          h("button", { class: me ? "sel" : "", onclick: function () { A.mode = "me"; draw(); } }, "Just me"),
+          h("button", { class: me ? "" : "sel", onclick: function () { A.mode = "team"; draw(); } }, "A team"));
+        return [
+          h("h2", null, "Who decides?"),
+          h("p", { class: "sub" }, "The operator authorizes builds, answers questions and merges. guppi never decides on its own until you let it."),
+          seg,
+          me ? h("div", null,
+                field("login", "Your " + (A.forge === "github" ? "GitHub" : "Forgejo") + " login", { ph: "alice", on: refreshNext,
+                  hint: "Your comments, labels and reviews are the decisions." }))
+             : h("div", null,
+                field("operator", "Team handle", { ph: "@your-org/leads", on: refreshNext, hint: "How guppi's posts refer to whoever decides." }),
+                field("approvers", "Approvers", { ph: "alice, bob", on: refreshNext, hint: "Logins whose comments, labels and reviews count as decisions." }),
+                field("reviewers", "Reviewers", { optional: true, ph: "the approvers", hint: "Whose review a PR waiting on a person's merge requests." }),
+                field("name", "What should the agents call you?", { optional: true, ph: "the platform leads" })),
+          field("voice", "How do you want to be spoken to?", { area: true, optional: true,
+            ph: "Be terse. Lead with the answer. Flag risks first.", hint: "Goes into every agent's instructions, as you write it." })
+        ];
+      }, valid: function () {
+        return A.mode === "me" ? A.login.trim() !== "" : (A.operator.trim() !== "" && A.approvers.trim() !== "");
+      } },
+
+    { id: "cast", label: "Cast", render: function () {
+        function card(id, title, blurb, members, extra) {
+          return h("div", { class: "card choice" + (A.cast === id ? " sel" : ""), onclick: function () { A.cast = id; draw(); } },
+            h("h3", null, title), h("p", null, blurb),
+            members ? h("div", { class: "chips" }, members.map(function (m) {
+              return h("span", { class: "chip" }, h("b", null, m[0]), " " + m[1]); })) : null, extra || null);
+        }
+        var cards = [card("roles", "Just the roles", "Plain and professional: the PM, the researcher, QA, the developer, the reviewer.",
+          ROLES.map(function (r) { return [r[1], ""]; }))];
+        D.casts.forEach(function (c) {
+          cards.push(card(c.ID, c.Title, c.Blurb, c.Members.map(function (m) { return [m.Display, roleLabel(m.Role)]; })));
+        });
+        cards.push(card("custom", "Your own", "Name all five yourself.", null));
+        var custom = A.cast !== "custom" ? null : h("div", { class: "card", style: "margin-top:.8rem" },
+          ROLES.map(function (r) {
+            var input = h("input", { type: "text", placeholder: r[1].toLowerCase(), oninput: function (e) { A.names[r[0]] = e.target.value; refreshNext(); } });
+            input.value = A.names[r[0]] || "";
+            return h("div", null, h("label", null, r[1]), input);
+          }), h("p", { class: "hint" }, "One word each. guppi's own names (Bob, Khan, ...) are taken."));
+        return [
+          h("h2", null, "Name your agents?"),
+          h("p", { class: "sub" }, "Characters do the same jobs as the roles, with a name and a voice. Pick a cast, or keep it plain."),
+          h("div", { class: "grid" }, cards), custom
+        ];
+      }, valid: function () {
+        if (A.cast !== "custom") return true;
+        return ROLES.every(function (r) { return (A.names[r[0]] || "").trim() !== ""; });
+      } },
+
+    { id: "policy", label: "Autonomy", render: function () {
+        var P = [
+          ["careful", "Careful", "Recommended to start.", [
+            ["Builds", "an approver authorizes every one"], ["Merges", "a person"], ["Public replies", "off"]]],
+          ["trusted", "Trusted small fixes", "Once you've watched it for a while.", [
+            ["Builds", "the PM approves small bugs and chores from trusted authors; the rest wait for an approver"],
+            ["Merges", "a person"], ["Public replies", "off"]]],
+          ["hands-off", "Hands-off", "guppi finishes work on its own.", [
+            ["Builds", "as Trusted"], ["Merges", A.portfolio === "private" ? "a person: a portfolio named private is never auto-merged"
+              : "guppi, for what the PM authorized: checks green, review clear, QA verified"],
+            ["Public replies", A.kind === "private" ? "off: a private portfolio's issues aren't public" : "on: a fixed note to outsiders (reproduced, need info, fixed)"]]]
+        ];
+        var cards = P.map(function (p) {
+          return h("div", { class: "card choice" + (A.policy === p[0] ? " sel" : "") + (p[0] === "hands-off" ? " serious" : ""),
+              onclick: function () { A.policy = p[0]; draw(); } },
+            h("h3", null, p[1]), h("p", null, p[2]),
+            h("dl", { class: "sum small", style: "margin-top:.6rem" }, [].concat.apply([], p[3].map(function (r) {
+              return [h("dt", null, r[0]), h("dd", null, r[1])]; }))));
+        });
+        var warn = A.policy !== "hands-off" ? null : h("div", { class: "errors", style: "margin-top:1rem" },
+          h("b", null, "Hands-off merges code nobody has read. "),
+          "Only the developer's PR for an issue the PM authorized, with checks green, a clear review and QA's VERIFIED, up to date with its base and touching no protected path. But no person looks at it first. Pick it once your CI is something you'd trust with that.");
+        function sel(key, opts) {
+          var s = h("select", { id: key, onchange: function (e) { A[key] = e.target.value; if (key === "community") A.communityTouched = true; draw(); } },
+            opts.map(function (o) { var op = h("option", { value: o[0] }, o[1]); if (A[key] === o[0]) op.selected = true; return op; }));
+          return s;
+        }
+        var adjust = h("details", { class: "card", style: "margin-top:1rem" }, h("summary", null, "Adjust"),
+          h("label", { for: "community" }, "Pull requests from outside the team"),
+          sel("community", [["auto", "Each new one gets a safety read and a review"], ["requested", "Only one an approver labels review/requested"]]),
+          h("p", { class: "hint" }, "Either way, nothing of an outside PR runs until an approver labels it review/requested."),
+          A.community !== "auto" ? null : h("div", null,
+            field("community_since", "Opened from", { ph: "today", hint: "YYYY-MM-DD. Older PRs still need the label." }),
+            field("community_ignore", "Leave alone", { optional: true, ph: "nobody",
+              hint: "Logins whose PRs are left alone, such as dependency bots. Comma-separated." })),
+          h("label", { for: "intake" }, "How issues come in"),
+          sel("intake", [["label", "When a person labels one status/triage"], ["trusted", "New issues from trusted authors, on their own"], ["all", "Every new issue, on its own"]]),
+          A.intake === "label" ? null : h("div", { class: "row" },
+            h("div", null, field("intake_since", "Opened from", { ph: "today", hint: "YYYY-MM-DD. Older issues still need the label." }))),
+          A.intake !== "all" ? null : field("intake_per_day", "At most a day", { ph: "10" }),
+          field("max_in_flight", "Builds at once", { ph: "2", hint: "Each build is an agent's box; more at once uses your Claude plan faster." }),
+          field("trusted_authors", "Trusted authors", { optional: true, ph: "the approvers",
+            hint: "Whose issues the PM may authorize" + (A.intake === "trusted" ? ", and whose new issues come in on their own." : ".") }),
+          h("label", { for: "merge_method" }, "Merge method ", h("span", { class: "opt" }, A.policy === "hands-off" ? "" : "(when you turn merging on)")),
+          sel("merge_method", [["squash", "Squash"], ["merge", "Merge commit"], ["rebase", "Rebase"]]),
+          field("protected", "Protected paths", { area: true,
+            hint: "One glob a line. No change touching these is authorized or merged without a person: CI, build and release files, dependencies, and the agents' own instructions. Empty: none." }));
+        var pa = adjust.querySelector("#protected"); if (pa) pa.style.minHeight = "9rem";
+        if (A.communityTouched || A.intake !== "label" || A.trusted_authors || A.max_in_flight !== "2" || A.merge_method !== "squash" || A.protected !== D.protected.join("\n")) adjust.open = true;
+        return [
+          h("h2", null, "How much does guppi do on its own?"),
+          h("p", { class: "sub" }, "Start careful and loosen it as you see how it works. Any of this is a line in the portfolio file, to change later."),
+          h("div", { class: "grid" }, cards), warn, adjust
+        ];
+      }, valid: function () { return true; } },
+
+    { id: "review", label: "Review", render: function () {
+        var cast = A.cast === "roles" ? "The roles" : A.cast === "custom" ? ROLES.map(function (r) { return A.names[r[0]]; }).join(", ")
+          : D.casts.filter(function (c) { return c.ID === A.cast; })[0].Title;
+        var who = A.mode === "me" ? "@" + A.login.replace(/^@/, "") : A.operator + " (approvers: " + A.approvers + ")";
+        var commit = h("input", { type: "checkbox", id: "commit", onchange: function (e) { A.commit = e.target.checked; } });
+        commit.checked = A.commit;
+        return [
+          h("h2", null, "Ready to write it"),
+          h("p", { class: "sub" }, "guppi writes only your own files, over the agents, skills and roles it ships, then compiles and checks them."),
+          errors.length ? h("div", { class: "errors" }, h("b", null, "Not yet:"), h("ul", null, errors.map(function (e) { return h("li", null, e); }))) : null,
+          h("div", { class: "card" }, h("dl", { class: "sum" },
+            h("dt", null, "Forge"), h("dd", null, A.forge === "github" ? "GitHub" : "Forgejo at " + A.forge_host),
+            h("dt", null, "Owner"), h("dd", null, A.owner),
+            h("dt", null, "Portfolio"), h("dd", null, A.portfolio + " (" + A.kind + ")" + (A.inbox ? ", inbox " + A.inbox : "")),
+            h("dt", null, "Decides"), h("dd", null, who),
+            h("dt", null, "Cast"), h("dd", null, cast),
+            h("dt", null, "Autonomy"), h("dd", null, { careful: "Careful: an approver authorizes every build; a person merges; no public replies.",
+              trusted: "Trusted small fixes: the PM authorizes small bugs and chores; a person merges; no public replies.",
+              "hands-off": A.portfolio === "private"
+                ? "Hands-off: the PM authorizes small fixes; a person merges (a portfolio named private is never auto-merged); no public replies."
+                : "Hands-off: the PM authorizes small fixes, guppi merges green reviewed PRs (" + A.merge_method + ")" +
+                  (A.kind === "private" ? "; no public replies." : ", and replies on public issues.") }[A.policy]),
+            h("dt", null, "Issues"), h("dd", null, { label: "when a person labels one status/triage", trusted: "new ones from trusted authors, on their own",
+              all: "every new one, at most " + (A.intake_per_day || "10") + " a day" }[A.intake]),
+            h("dt", null, "Outside PRs"), h("dd", null, A.community === "auto"
+              ? "each new one gets a safety read and a review" + (A.community_ignore.trim() ? ", except PRs by " + A.community_ignore.trim() : "")
+              : "only those an approver labels review/requested"),
+            h("dt", null, "At once"), h("dd", null, (A.max_in_flight || "2") + " builds"))),
+          h("p", { class: "row small", style: "margin-top:1rem" }, commit, h("label", { for: "commit", style: "margin:0;font-weight:400" }, "Make it a git repository and commit it"))
+        ];
+      }, valid: function () { return true; }, next: "Write it" }
+  ];
+
+  function roleLabel(r) { for (var i = 0; i < ROLES.length; i++) if (ROLES[i][0] === r) return ROLES[i][1]; return r; }
+
+  var at = 0, nextBtn = null;
+  function refreshNext() { if (nextBtn) nextBtn.disabled = !steps[at].valid(); }
+
+  function drawRail(n, of) {
+    rail.innerHTML = "";
+    for (var i = 0; i < of; i++) rail.appendChild(h("div", { class: i <= n ? "on" : "" }));
+  }
+
+  function draw() {
+    var st = steps[at];
+    var total = steps.length + 2;
+    drawRail(at, total);
+    app.innerHTML = "";
+    app.appendChild(h("p", { class: "stepname" }, "Step " + (at + 1) + " of " + total + " · " + st.label));
+    st.render().forEach(function (x) { if (x) app.appendChild(x); });
+    nextBtn = h("button", { class: "btn", onclick: next }, st.next || "Next");
+    app.appendChild(h("div", { class: "nav" },
+      at > 0 ? h("button", { class: "btn plain", onclick: function () { at--; draw(); } }, "← Back") : h("span"), nextBtn));
+    refreshNext();
+    var first = app.querySelector("input[type=text], textarea");
+    if (first && st.id !== "who" && st.id !== "review" && st.id !== "policy") first.focus();
+  }
+
+  // An error from the writer, sent back to the step it belongs to.
+  function stepFor(e) {
+    if (/^(policy|intake|max in flight|merge method|protected path|trusted author|community)/.test(e)) return 4;
+    if (/^kind/.test(e)) return 1;
+    if (/^forge/.test(e)) return 0;
+    if (/^(owner|portfolio|inbox)/.test(e)) return 1;
+    if (/^(approvers|operator|"|.*is not a login)/.test(e)) return 2;
+    if (/cast|name for|guppi ships|twice/.test(e)) return 3;
+    return 5;
+  }
+
+  function next() {
+    if (!steps[at].valid()) return;
+    if (at < steps.length - 1) { at++; draw(); return; }
+    nextBtn.disabled = true; nextBtn.textContent = "Writing…";
+    var d = { forge: A.forge, forge_host: A.forge_host, owner: A.owner, portfolio: A.portfolio, inbox: A.inbox,
+      voice: A.voice, cast: A.cast, commit: A.commit ? "on" : "off" };
+    ["kind", "community", "community_since", "community_ignore",
+      "policy", "intake", "intake_per_day", "intake_since", "max_in_flight", "merge_method", "trusted_authors"].forEach(function (k) { d[k] = A[k]; });
+    if (A.protected !== D.protected.join("\n")) d.protected = A.protected;
+    if (A.mode === "me") { d.operator = "@" + A.login.replace(/^@/, ""); d.approvers = A.login.replace(/^@/, ""); }
+    else { d.operator = A.operator; d.approvers = A.approvers; d.reviewers = A.reviewers; d.name = A.name; }
+    if (A.cast === "custom") ROLES.forEach(function (r) { d["name_" + r[0]] = A.names[r[0]] || ""; });
+    post("/write", d).then(function (r) {
+      if (r.ok) { location.reload(); return; }
+      errors = r.errors || ["something went wrong; see the terminal"];
+      at = Math.min.apply(null, errors.map(stepFor));
+      draw();
+      if (at !== steps.length - 1) app.insertBefore(h("div", { class: "errors" }, h("b", null, "Not yet:"),
+        h("ul", null, errors.map(function (e) { return h("li", null, e); }))), app.children[1]);
+    });
+  }
+
+  // After the write: the Apps (GitHub) or the next steps (Forgejo).
+  function written(W) {
+    var total = steps.length + 2;
+    function frame(n, label) {
+      drawRail(n, total);
+      app.innerHTML = "";
+      app.appendChild(h("p", { class: "stepname" }, "Step " + (n + 1) + " of " + total + " · " + label));
+    }
+    var files = h("details", { style: "margin-top:1.5rem" }, h("summary", null, "What was written (" + W.Files.length + " files) and the build's report"),
+      h("pre", null, W.Files.join("\n") + "\n\n" + W.Report));
+    var stop = h("button", { class: "btn plain", onclick: function () {
+      post("/done", {}).then(function () { app.innerHTML = ""; app.appendChild(h("h2", null, "All done.")); app.appendChild(h("p", { class: "sub" }, "The setup page has stopped; you can close this tab.")); });
+    } }, "Close setup");
+    function back() {
+      return h("button", { class: "btn plain", onclick: function (e) {
+        var b = e.target; b.disabled = true;
+        post("/unwrite", {}).then(function (r) {
+          if (r.ok) { location.reload(); return; }
+          b.disabled = false;
+          alert((r.errors || ["can't go back"]).join("\n"));
+        });
+      } }, "← Change answers");
+    }
+
+    if (!W.Built) {
+      frame(steps.length, "Written");
+      app.appendChild(h("h2", null, "Written, but it doesn't build"));
+      app.appendChild(h("p", { class: "sub" }, "Something in it needs a fix before guppi can use it. The report below says what; guppi config check says it again after each edit."));
+      app.appendChild(files); files.open = true;
+      app.appendChild(h("div", { class: "nav" }, back(), stop));
+      return;
+    }
+
+    if (!W.GitHub) {
+      frame(steps.length + 1, "Next");
+      app.appendChild(h("h2", null, "Written and checked"));
+      app.appendChild(h("p", { class: "sub" }, "Portfolio " + W.Portfolio + " on " + W.Forge + ". What's left is yours to make on the forge:"));
+      app.appendChild(h("ol", { class: "next" },
+        h("li", null, "A machine user per agent (" + W.Personas.join(", ") + ") and one for guppi, with access to " + W.Owner + "."),
+        h("li", null, "Each agent's token as a discobox secret ", h("code", null, "<name>-forgejo"), "; guppi's in ", h("code", null, ".keys/forgejo-guppi-token"), "."),
+        h("li", null, "The private inbox repository ", h("code", null, W.Owner + "/" + W.Inbox), "."),
+        h("li", null, "Then ", h("code", null, "guppi --portfolio " + W.Portfolio + " doctor"), " and ", h("code", null, "guppi --portfolio " + W.Portfolio + " labels --apply"), ".")));
+      app.appendChild(files);
+      app.appendChild(h("div", { class: "nav" }, back(), stop));
+      return;
+    }
+
+    frame(steps.length, "GitHub Apps");
+    var intro = [
+      h("h2", null, "Make the GitHub Apps"),
+      h("p", { class: "sub" }, "Each agent acts on GitHub as its own private App, and guppi as one more. Each App is allowed only what that agent's job needs: the list below says exactly what, before anything is made."),
+      h("div", { class: "card small stack" },
+        h("div", null, h("b", null, "Two steps per App, " + (Object.keys(W.Who).length + 1) + " Apps:")),
+        h("ol", { style: "margin:.2rem 0 0;padding-left:1.3rem" },
+          h("li", null, h("b", null, "Create. "), "GitHub opens with the App's name and permissions filled in. Check them and click ", h("i", null, "Create GitHub App"), ". guppi keeps its key."),
+          h("li", null, h("b", null, "Install. "), "GitHub then asks where to install it: pick ", h("b", null, W.Owner), ", choose ", h("i", null, "Only select repositories"), ", tick the repositories guppi should work, and click ", h("i", null, "Install"), ". An App that isn't installed can't see anything.")),
+        h("div", null, h("b", null, "Which repositories? "), "Only the ones you tick at Install. guppi works exactly the repositories its own App (", h("code", { id: "guppiapp" }, "guppi-" + W.Owner), ") is installed on; tick the same ones for every App. Start with a few: installing on more later widens it, and removing them narrows it."),
+        h("div", null, "Be signed in to GitHub as ", h("b", null, W.Owner), " (or an owner of the organization) in this browser. After the Apps, guppi makes the inbox, ", h("code", null, W.Inbox), ": add it to every App's installation too."))
+    ];
+    intro.push(h("div", { class: "card small stack", style: "margin-top:.8rem" },
+      h("div", null, h("b", null, "After the Apps, guppi also changes these, outside this folder:")),
+      h("ul", { style: "margin:.2rem 0 0;padding-left:1.3rem" },
+        h("li", null, h("b", null, "Labels on every repository in scope. "), "On each repository guppi's App is installed on, it creates the labels it works by (30: ",
+          h("code", null, "status/*"), ", ", h("code", null, "class/*"), ", ", h("code", null, "needs/*"), " and a few more) and resets the color and description of any already there with the same name. Your other labels are left alone."),
+        h("li", null, h("b", null, "Secrets in discobox. "), "One per agent, which is how an agent's box gets a GitHub token: it only works for api.github.com and ", h("code", null, "github.com/" + W.Owner + "/**"), ", and discobox renews it every 50 minutes by running ", h("code", null, "guppi token"), " on this machine. The App keys stay in ", h("code", null, ".keys/"), " here; discobox holds only the hour-long tokens.",
+          h("div", { id: "dbx", style: "margin-top:.35rem" }, h("span", { style: "color:var(--muted)" }, "Checking discobox…"))),
+        h("li", null, h("b", null, "The inbox. "), "It makes ", h("code", null, W.Owner + "/" + W.Inbox), ", private, with ", h("code", null, "gh"), " as you, if it doesn't exist."),
+        h("li", null, "Then it commits the Apps' identities here and runs ", h("code", null, "guppi doctor"), ", which says what's left.")),
+      h("div", { style: "color:var(--muted)" }, "Nothing merges, and no agent runs, until you start ", h("code", null, "guppi watch"), ".")));
+    intro.forEach(function (x) { app.appendChild(x); });
+    fetch("/discobox?t=" + encodeURIComponent(T)).then(function (r) { return r.json(); }).then(function (d) {
+      var el = document.getElementById("dbx"); el.innerHTML = "";
+      if (d.unchecked) return;
+      if (d.ok) { el.appendChild(h("span", { class: "ok" }, "✓ discobox answers.")); return; }
+      el.appendChild(h("span", { class: "bad" }, "discobox doesn't answer: "));
+      el.appendChild(document.createTextNode((d.error || "").split("\n")[0] + ". "));
+      el.appendChild(h("div", null, "It has to be installed and running here before the secrets step, or no agent can reach GitHub. You can still make the Apps now: start discobox, then run ",
+        h("code", null, "guppi --portfolio " + W.Portfolio + " secrets --fix"), "."));
+    });
+
+    // The Apps' names: <prefix><who>-<owner><suffix>. App names are unique across
+    // GitHub, and at most 34 characters.
+    var N = { prefix: "", suffix: "" };
+    var whos = Object.keys(W.Who).concat(["guppi"]);
+    var names = h("div", { class: "chips" });
+    function appName(w) { return N.prefix + w + "-" + W.Owner + N.suffix; }
+    function namesOK() {
+      return whos.every(function (w) { var n = appName(w); return n.length <= 34 && /^[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9]$/.test(n); });
+    }
+    function showNames() {
+      names.innerHTML = "";
+      whos.forEach(function (w) {
+        var n = appName(w), bad = n.length > 34 || !/^[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9]$/.test(n);
+        names.appendChild(h("span", { class: "chip", style: bad ? "background:none;border:1px solid var(--bad);color:var(--bad)" : "" },
+          n + (n.length > 34 ? " (" + n.length + ")" : "")));
+      });
+      document.getElementById("guppiapp").textContent = appName("guppi");
+      if (last && last.dry && !last.running && typeof poll === "function") poll();
+      var ok = namesOK();
+      nameErr.classList.toggle("hidden", ok);
+      if (choose) choose.querySelectorAll("button.btn:not(.plain)").forEach(function (b) { b.disabled = !ok; });
+    }
+    function nameInput(k, ph) {
+      var i = h("input", { type: "text", placeholder: ph, style: "width:9rem", oninput: function (e) { N[k] = e.target.value.trim(); showNames(); } });
+      return i;
+    }
+    var nameErr = h("p", { class: "hint hidden", style: "color:var(--bad)" }, "GitHub takes up to 34 letters, digits and dashes, not starting or ending with a dash.");
+    var choose = null;
+    app.appendChild(h("details", { class: "card", style: "margin-top:.8rem" },
+      h("summary", null, "App names"),
+      h("p", { class: "hint" }, "App names are unique across all of GitHub. If one is taken, add a prefix or a suffix."),
+      h("div", { class: "row", style: "margin-top:.6rem" },
+        nameInput("prefix", "prefix-"), h("span", { class: "small", style: "color:var(--muted)" }, "<agent>-" + W.Owner), nameInput("suffix", "-suffix")),
+      names, nameErr));
+    choose = h("div", { class: "row", style: "margin-top:1.3rem" },
+      h("button", { class: "btn", onclick: function () { start(false); } }, "Make them now"),
+      h("button", { class: "btn plain", onclick: skip }, "Skip for now"));
+    var waiting = h("div", { class: "card waiting hidden" }, h("p", { id: "wtext" }, ""), h("a", { class: "btn", id: "wlink", target: "_blank", rel: "noopener" }, "Open"),
+      h("p", { class: "hint", style: "margin-top:.8rem" }, "It opens in a new tab. When GitHub is done, come back here; this page follows along."));
+    var list = h("div", { class: "apps" });
+    var state = h("p", null);
+    var log = h("details", { class: "hidden" }, h("summary", null, "Details"), h("pre", { id: "log" }));
+    [choose, waiting, state, list, log, files].forEach(function (x) { app.appendChild(x); });
+    var backBtn = back();
+    app.appendChild(h("div", { class: "nav" }, backBtn, stop));
+    showNames();
+
+    var LABEL = { todo: "to make", have: "made", skip: "skipped", creating: "creating…", made: "made", installing: "installing…", installed: "installed", failed: "failed" };
+    function start(dry) {
+      choose.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+      post("/apps", { dry: dry ? "1" : "", prefix: N.prefix, suffix: N.suffix }).then(function (r) {
+        if (r.errors) { state.textContent = r.errors.join("; "); choose.querySelectorAll("button").forEach(function (b) { b.disabled = false; }); return; }
+        poll();
+      });
+    }
+    function skip() {
+      frame(steps.length + 1, "Next");
+      app.appendChild(h("h2", null, "Make the Apps later"));
+      app.appendChild(h("p", { class: "sub" }, "When you're ready, from a terminal:"));
+      app.appendChild(h("pre", null, "guppi --portfolio " + W.Portfolio + " setup github" +
+        (N.prefix ? " --prefix " + N.prefix : "") + (N.suffix ? " --suffix " + N.suffix : "")));
+      app.appendChild(h("p", { class: "sub" }, "It does the same as this page: makes and installs each App, then the inbox, secrets, labels, a commit and doctor."));
+      app.appendChild(h("div", { class: "nav" }, h("span"), stop));
+    }
+    var PERM = { actions: "Actions runs", checks: "Checks", contents: "Code", issues: "Issues", metadata: "Repository metadata",
+      pull_requests: "Pull requests", statuses: "Commit statuses", workflows: "Workflow files" };
+    var WHY = { pm: "Triages issues: labels, asks questions, writes the plan. Reads code and CI.",
+      researcher: "Researches issues and writes up what it finds. Doesn't read or touch code.",
+      qa: "Reproduces bugs and checks fixes; comments on issues and reads code and CI.",
+      developer: "Writes the fix: pushes branches and opens pull requests. Can't merge.",
+      reviewer: "Reviews pull requests and comments; reads code and CI. Can't push.",
+      guppi: "guppi itself: moves labels, reads CI, and merges when your policy allows (off to start). Workflow files, so a merge that touches .github/workflows goes through." };
+    function perms(p) {
+      var w = [], r = [];
+      p.split(/\s+/).forEach(function (kv) { var x = kv.split("="); if (!x[0]) return; (x[1] === "write" ? w : r).push(PERM[x[0]] || x[0]); });
+      return h("div", { class: "perms" },
+        w.length ? h("div", null, h("span", { class: "pk w" }, "read & write"), " " + w.join(", ")) : null,
+        r.length ? h("div", null, h("span", { class: "pk" }, "read only"), " " + r.join(", ")) : null);
+    }
+    var last = null;
+    function poll() {
+      fetch("/status?t=" + encodeURIComponent(T)).then(function (r) { return r.json(); }).then(function (s) {
+        last = s;
+        list.innerHTML = "";
+        (s.apps || []).forEach(function (a) {
+          list.appendChild(h("div", { class: "card app" },
+            h("div", null, h("span", { class: "n" }, s.dry && a.State === "todo" ? appName(a.Who) : (a.App || a.Who)), " ", h("span", { class: "who" }, "· " + (a.Who === "guppi" ? "guppi itself" : (W.Who[a.Who] || a.Who)))),
+            h("span", { class: "badge " + a.State }, s.dry && a.State === "todo" ? "would make" : (LABEL[a.State] || a.State)),
+            h("div", { class: "why" }, WHY[a.Who === "guppi" ? "guppi" : (W.Roles[a.Who] || a.Who)] || ""),
+            a.Perms ? perms(a.Perms) : null,
+            a.Detail && a.State !== "made" ? h("div", { class: "perm" }, a.Detail) : null));
+        });
+        if (s.link) {
+          waiting.classList.remove("hidden");
+          var cur = (s.apps || []).filter(function (a) { return /creating|installing/.test(a.State); })[0];
+          var idx = cur ? s.apps.indexOf(cur) + 1 : 0, of = (s.apps || []).length;
+          document.getElementById("wtext").textContent = (cur ? "App " + idx + " of " + of + ", " + cur.App + " · " : "") + (/Install/.test(s.label)
+            ? "Step 2 of 2, Install: pick " + W.Owner + ", choose Only select repositories, tick the ones guppi should work (the same for every App), then Install."
+            : "Step 1 of 2, Create: check the name and permissions on GitHub, then click Create GitHub App.");
+          var a = document.getElementById("wlink"); a.href = s.link; a.textContent = s.label;
+        } else waiting.classList.add("hidden");
+        if (s.ran) { log.classList.remove("hidden"); document.getElementById("log").textContent = s.log; }
+        var made = (s.apps || []).some(function (a) { return /made|installing|installed/.test(a.State) && !s.dry; });
+        backBtn.classList.toggle("hidden", made || s.running);
+        if (s.running) { state.textContent = s.dry ? "Previewing…" : "Working through the Apps…"; setTimeout(poll, 1000); return; }
+        choose.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
+        if (s.error) { state.innerHTML = ""; state.appendChild(h("span", { class: "bad" }, "Stopped: " + s.error)); state.appendChild(document.createTextNode(" Run it again; it picks up where it left off.")); return; }
+        if (s.dry) { state.textContent = "Nothing is made yet. This is what Make them now will ask GitHub for."; return; }
+        state.innerHTML = ""; state.appendChild(h("span", { class: "ok" }, "Done."));
+        state.appendChild(document.createTextNode(" Every App is made and installed, and guppi checked the rest (Details has doctor's report)."));
+        choose.classList.add("hidden");
+        app.insertBefore(h("div", { class: "card", style: "margin:1rem 0" }, h("b", null, "Try it: "),
+          "start ", h("code", null, "guppi --portfolio " + W.Portfolio + " watch"), ", then label one small issue ", h("code", null, "status/triage"), "."), list);
+        drawRail(total - 1, total);
+      });
+    }
+    fetch("/status?t=" + encodeURIComponent(T)).then(function (r) { return r.json(); }).then(function (s) {
+      if (s.ran) { choose.querySelectorAll("button").forEach(function (b) { b.disabled = s.running; }); poll(); }
+      else start(true); // the list, with each App's permissions, before anything is made
+    });
+  }
+
+  // Answers taken back to change them: fill them in and start at the review.
+  if (D.answers && !D.written) {
+    var a = D.answers;
+    ["forge", "forge_host", "owner", "portfolio", "inbox", "voice", "cast", "policy", "intake", "intake_per_day", "intake_since",
+      "max_in_flight", "merge_method", "trusted_authors", "protected", "kind", "community", "community_since",
+      "community_ignore"].forEach(function (k) { if (a[k] != null) A[k] = a[k]; });
+    A.portfolioTouched = true; A.communityTouched = true;
+    A.commit = a.commit !== "off";
+    ROLES.forEach(function (r) { if (a["name_" + r[0]]) A.names[r[0]] = a["name_" + r[0]]; });
+    var appr = (a.approvers || "").replace(/^@/, "");
+    if (!a.reviewers && !a.name && a.operator === "@" + appr && appr.indexOf(",") < 0) { A.mode = "me"; A.login = appr; }
+    else { A.mode = "team"; A.operator = a.operator || ""; A.approvers = a.approvers || ""; A.reviewers = a.reviewers || ""; A.name = a.name || ""; }
+    at = steps.length - 1;
+  }
+  if (D.written) written(D.written); else draw();
+})();
+</script>
+</body>
+</html>

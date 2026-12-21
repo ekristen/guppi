@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "description": "Researcher (Bill) on Forgejo: read one issue and its comments, and post comments on that issue only. No repository contents, no git, no labels, no PRs.",
+  "parameters": {
+    "owner": {"type": "pathSegment"},
+    "repo": {"type": "pathSegment"},
+    "issue": {"type": "pathSegment"}
+  },
+  "routes": [
+    {
+      "hosts": ["forge.example"],
+      "methods": ["GET"],
+      "paths": [
+        "/api/v1/repos/${owner}/${repo}/issues/${issue}",
+        "/api/v1/repos/${owner}/${repo}/issues/${issue}/comments",
+        "/api/v1/user",
+        "/api/v1/version"
+      ]
+    },
+    {
+      "hosts": ["forge.example"],
+      "methods": ["POST"],
+      "paths": ["/api/v1/repos/${owner}/${repo}/issues/${issue}/comments"]
+    },
+    {
+      "hosts": ["forge.example"],
+      "methods": ["POST", "PUT", "PATCH", "DELETE"],
+      "paths": ["/api/v1/repos/*/*/pulls/*/merge", "/api/v1/repos/*/*/pulls/*/reviews/**"],
+      "blocked": true
+    }
+  ]
+}

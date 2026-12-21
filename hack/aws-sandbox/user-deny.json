@@ -1,0 +1,86 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OnlyUsEast1",
+      "Effect": "Deny",
+      "NotAction": [
+        "iam:*", "sts:*", "organizations:Describe*", "s3:ListAllMyBuckets",
+        "s3:GetBucketLocation", "cloudfront:*", "route53:*", "waf:*", "support:*",
+        "budgets:View*", "ce:Get*", "health:Describe*", "tag:GetResources"
+      ],
+      "Resource": "*",
+      "Condition": { "StringNotEquals": { "aws:RequestedRegion": "us-east-1" } }
+    },
+    {
+      "Sid": "NoTouchingItsOwnConstraints",
+      "Effect": "Deny",
+      "Action": "iam:*",
+      "Resource": [
+        "arn:aws:iam::*:user/discobox-aws-nuke",
+        "arn:aws:iam::*:policy/discobox-aws-nuke-*",
+        "arn:aws:iam::*:role/OrganizationAccountAccessRole"
+      ]
+    },
+    {
+      "Sid": "NoLongLivedFootholds",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreateAccessKey", "iam:CreateLoginProfile", "iam:UpdateLoginProfile",
+        "iam:CreateServiceSpecificCredential", "iam:UploadSSHPublicKey",
+        "iam:CreateSAMLProvider", "iam:CreateOpenIDConnectProvider",
+        "iam:UpdateAssumeRolePolicy", "iam:CreateVirtualMFADevice"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "TestIdentitiesAreTestIdentities",
+      "Effect": "Deny",
+      "Action": ["iam:CreateRole", "iam:CreateUser", "iam:CreatePolicy", "iam:CreateGroup"],
+      "NotResource": [
+        "arn:aws:iam::*:role/aws-nuke-testing-*",
+        "arn:aws:iam::*:role/aws-service-role/*",
+        "arn:aws:iam::*:user/aws-nuke-testing-*",
+        "arn:aws:iam::*:policy/aws-nuke-testing-*",
+        "arn:aws:iam::*:group/aws-nuke-testing-*"
+      ]
+    },
+    {
+      "Sid": "NoAccountOrBilling",
+      "Effect": "Deny",
+      "Action": [
+        "organizations:*", "account:*", "billing:*", "payments:*", "tax:*",
+        "aws-portal:*", "invoicing:*", "budgets:Modify*", "ce:Update*",
+        "cloudtrail:StopLogging", "cloudtrail:DeleteTrail", "cloudtrail:UpdateTrail",
+        "iam:CreateAccountAlias", "iam:DeleteAccountAlias"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "NoCommitmentsOrBigSpend",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:Purchase*", "ec2:AcceptReservedInstancesExchangeQuote",
+        "ec2:CreateCapacityReservation*", "ec2:AllocateHosts",
+        "rds:PurchaseReservedDBInstancesOffering",
+        "elasticache:PurchaseReservedCacheNodesOffering",
+        "redshift:PurchaseReservedNodeOffering", "es:PurchaseReserved*",
+        "dynamodb:PurchaseReservedCapacityOfferings", "savingsplans:*",
+        "shield:CreateSubscription", "route53domains:*", "aws-marketplace:*",
+        "outposts:*", "snowball:*", "directconnect:*",
+        "bedrock:CreateProvisionedModelThroughput",
+        "ec2:CreateNatGateway", "ec2:RequestSpotFleet", "ec2:CreateFleet"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "OnlySmallInstances",
+      "Effect": "Deny",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:*:*:instance/*",
+      "Condition": {
+        "StringNotLike": { "ec2:InstanceType": ["t3.nano", "t3.micro", "t4g.nano", "t4g.micro"] }
+      }
+    }
+  ]
+}

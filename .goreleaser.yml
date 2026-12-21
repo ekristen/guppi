@@ -1,0 +1,56 @@
+version: 2
+project_name: guppi
+release:
+  github:
+    owner: ekristen
+    name: guppi
+builds:
+  - id: guppi
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s
+      - -w
+      - -X '{{ .ModulePath }}/pkg/common.SUMMARY=v{{ .Version }}'
+      - -X '{{ .ModulePath }}/pkg/common.BRANCH={{ .Branch }}'
+      - -X '{{ .ModulePath }}/pkg/common.VERSION={{ .Tag }}'
+      - -X '{{ .ModulePath }}/pkg/common.COMMIT={{ .Commit }}'
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    hooks:
+      post:
+        # Signs and notarizes the macOS binaries on a release; ad hoc on a snapshot.
+        - cmd: |
+            {{- if eq .Os "darwin" -}}
+            quill sign-and-notarize "{{ .Path }}" --dry-run={{ .IsSnapshot }} --ad-hoc={{ .IsSnapshot }} -vv
+            {{- else -}}
+            true
+            {{- end -}}
+          env:
+            - QUILL_LOG_FILE=/tmp/quill-{{ .Target }}.log
+archives:
+  - id: guppi
+    ids:
+      - guppi
+    name_template: "{{ .ProjectName }}-v{{ .Version }}-{{ .Os }}-{{ .Arch }}"
+signs:
+  # Keyless (Sigstore, the workflow's OIDC identity): a .sigstore.json bundle per file.
+  - ids:
+      - guppi
+    cmd: cosign
+    signature: "${artifact}.sigstore.json"
+    args: ["sign-blob", "--yes", "--oidc-provider=github", "--bundle=${signature}", "${artifact}"]
+    artifacts: all
+checksum:
+  name_template: "checksums.txt"
+snapshot:
+  version_template: '{{ trimprefix .Summary "v" }}'
+changelog:
+  disable: true

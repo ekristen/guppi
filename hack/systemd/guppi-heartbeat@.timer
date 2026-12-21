@@ -1,0 +1,10 @@
+# systemctl --user enable --now guppi-heartbeat@oss.timer
+[Unit]
+Description=guppi notify heartbeat (%i), every 5 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

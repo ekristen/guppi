@@ -1,0 +1,7 @@
+# Run by guppi-watch@%i's OnFailure: one alert, loud even in quiet hours.
+[Unit]
+Description=guppi notify: the %i watch failed
+
+[Service]
+Type=oneshot
+ExecStart=%h/.bin/guppi --portfolio %i notify send --stopped "the %i watch exited under systemd; see journalctl --user -u guppi-watch@%i"

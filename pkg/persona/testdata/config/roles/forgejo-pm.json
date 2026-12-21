@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "description": "PM on Forgejo (Khan): read the owner's repositories; create, edit, comment on and label issues and milestones there. No git, no PRs, no merge. The owner is the portfolio's, filled in at launch, so the role reaches no other org even where his machine user can.",
+  "parameters": {
+    "owner": {"type": "pathSegment"}
+  },
+  "routes": [
+    {
+      "hosts": ["forge.example"],
+      "paths": [
+        "/api/v1/repos/${owner}/**",
+        "/api/v1/orgs/${owner}/repos",
+        "/api/v1/orgs/${owner}/labels",
+        "/api/v1/user",
+        "/api/v1/version"
+      ],
+      "methods": ["GET"]
+    },
+    {
+      "hosts": ["forge.example"],
+      "paths": [
+        "/api/v1/repos/${owner}/*/issues",
+        "/api/v1/repos/${owner}/*/issues/*/comments",
+        "/api/v1/repos/${owner}/*/issues/*/labels",
+        "/api/v1/repos/${owner}/*/milestones"
+      ],
+      "methods": ["POST"]
+    },
+    {
+      "hosts": ["forge.example"],
+      "paths": ["/api/v1/repos/${owner}/*/issues/*", "/api/v1/repos/${owner}/*/milestones/*"],
+      "methods": ["PATCH"]
+    },
+    {
+      "hosts": ["forge.example"],
+      "paths": ["/api/v1/repos/${owner}/*/issues/*/labels"],
+      "methods": ["PUT"]
+    },
+    {
+      "hosts": ["forge.example"],
+      "paths": ["/api/v1/repos/${owner}/*/issues/*/labels/*"],
+      "methods": ["DELETE"]
+    }
+  ]
+}

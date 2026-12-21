@@ -1,0 +1,4 @@
+description: Bill, research.
+identity:
+  forgejo: {role: forgejo-research}
+  github: {account: "bill-x[bot]", role: github-research}

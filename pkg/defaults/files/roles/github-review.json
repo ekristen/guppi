@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "description": "Reviewer: read the repository and its PRs, clone read-only, and comment: PR conversation comments, inline review comments and replies. No review submission endpoint, so it can never APPROVE or REQUEST_CHANGES. No push, no labels, no merge. Private notes: reads and comments on the item's notes issue in the portfolio's inbox.",
+  "parameters": {
+    "owner": {"type": "pathSegment"},
+    "repo": {"type": "pathSegment"},
+    "inbox": {"type": "pathSegment"},
+    "notes": {"type": "pathSegment"}
+  },
+  "routes": [
+    {
+      "hosts": ["api.github.com"],
+      "paths": ["/repos/${owner}/${repo}", "/repos/${owner}/${repo}/**"],
+      "methods": ["GET"]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "paths": ["/search/issues"],
+      "methods": ["GET"]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "paths": ["/graphql"],
+      "graphql": {
+        "operations": ["query"]
+      }
+    },
+    {
+      "hosts": ["github.com"],
+      "paths": ["/${owner}/${repo}.git/info/refs", "/${owner}/${repo}/info/refs"],
+      "methods": ["GET"]
+    },
+    {
+      "hosts": ["github.com"],
+      "paths": ["/${owner}/${repo}.git/git-upload-pack", "/${owner}/${repo}/git-upload-pack"],
+      "methods": ["POST"]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "paths": ["/repos/${owner}/${repo}/issues/*/comments"],
+      "methods": ["POST"]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "paths": [
+        "/repos/${owner}/${repo}/pulls/*/comments",
+        "/repos/${owner}/${repo}/pulls/*/comments/*/replies"
+      ],
+      "methods": ["POST"]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "methods": ["GET"],
+      "paths": [
+        "/repos/${owner}/${inbox}/issues/${notes}",
+        "/repos/${owner}/${inbox}/issues/${notes}/comments"
+      ]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "methods": ["POST"],
+      "paths": ["/repos/${owner}/${inbox}/issues/${notes}/comments"]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "paths": ["/repos/*/*/pulls/*/reviews/**", "/repos/*/*/pulls/*/merge"],
+      "blocked": true,
+      "methods": ["POST", "PUT", "PATCH", "DELETE"]
+    }
+  ]
+}

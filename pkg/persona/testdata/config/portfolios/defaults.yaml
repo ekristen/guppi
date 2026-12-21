@@ -1,0 +1,15 @@
+dispatcher: guppi
+operator: "@op"
+policy:
+  human_reviewer: op
+  trusted_code: [op]
+  authorize:
+    trusted_authors: [op]
+  max_in_flight: 1
+  protected_paths: [".github/**"]
+  send_backs:
+    max_rounds: 3
+  merge:
+    enabled: false
+  public_replies:
+    enabled: false

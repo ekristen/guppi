@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "description": "Reply box: read one issue, its comments and timeline, and the repository's metadata (to confirm it is public); post comments on that issue only. REST only. No code, no git, no labels, no PRs, no other issue. Used as an alternate role of the PM's App (ROLE=github-reply).",
+  "parameters": {
+    "owner": {"type": "pathSegment"},
+    "repo": {"type": "pathSegment"},
+    "issue": {"type": "pathSegment"}
+  },
+  "routes": [
+    {
+      "hosts": ["api.github.com"],
+      "methods": ["GET"],
+      "paths": [
+        "/repos/${owner}/${repo}",
+        "/repos/${owner}/${repo}/issues/${issue}",
+        "/repos/${owner}/${repo}/issues/${issue}/comments",
+        "/repos/${owner}/${repo}/issues/${issue}/timeline"
+      ]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "methods": ["POST"],
+      "paths": ["/repos/${owner}/${repo}/issues/${issue}/comments"]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "methods": ["POST", "PUT", "PATCH", "DELETE"],
+      "paths": ["/repos/*/*/pulls/*/reviews/**", "/repos/*/*/pulls/*/merge"],
+      "blocked": true
+    }
+  ]
+}

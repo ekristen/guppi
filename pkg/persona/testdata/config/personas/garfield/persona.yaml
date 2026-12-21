@@ -1,0 +1,4 @@
+description: Garfield, review.
+identity:
+  forgejo: {role: forgejo-review}
+  github: {account: "garfield-x[bot]", role: github-review}

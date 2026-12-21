@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "description": "Installation-wide PM: read everything, comment on, label and edit issues, manage milestones. No git, no PRs, no merge. Which repositories this reaches is decided by the GitHub App installation, not by these routes.",
+  "parameters": {},
+  "routes": [
+    {
+      "hosts": ["api.github.com"],
+      "methods": ["GET"],
+      "paths": [
+        "/repos/**",
+        "/search/issues",
+        "/installation/repositories",
+        "/orgs/*/repos",
+        "/users/*/repos"
+      ]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "paths": ["/graphql"],
+      "graphql": {
+        "operations": ["query"]
+      }
+    },
+    {
+      "hosts": ["api.github.com"],
+      "methods": ["POST"],
+      "paths": [
+        "/repos/*/*/issues",
+        "/repos/*/*/issues/*/comments",
+        "/repos/*/*/issues/*/labels",
+        "/repos/*/*/milestones"
+      ]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "methods": ["PATCH"],
+      "paths": ["/repos/*/*/issues/*", "/repos/*/*/milestones/*"]
+    },
+    {
+      "hosts": ["api.github.com"],
+      "methods": ["DELETE"],
+      "paths": ["/repos/*/*/issues/*/labels/*", "/repos/*/*/issues/*/labels/*/*"]
+    },
+    {
+      "hosts": ["api.githubcopilot.com"],
+      "paths": ["/mcp/**"],
+      "mcp": {
+        "tools": ["get_issue", "list_issues", "search_issues", "add_issue_comment", "update_issue"]
+      }
+    }
+  ]
+}

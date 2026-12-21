@@ -1,0 +1,21 @@
+# aws-nuke over the sandbox: deletes what the integration tests leave behind, and
+# nothing else. Run daily as an admin of the sandbox account (not the boxes' key):
+#   aws-nuke run --config sweeper.yaml --no-prompt            # dry run: read it
+#   aws-nuke run --config sweeper.yaml --no-prompt --no-dry-run
+# Only resources whose name (aws-nuke's String()) contains aws-nuke-testing- are
+# removed. A test resource with only an AWS-assigned ID (vol-…, fs-…) is missed
+# unless the test names it: the CLAUDE.md rule says to.
+regions: [us-east-1, global]
+blocklist: ["000000000000"]     # aws-nuke requires a blocklist; this is no account
+# The filter below matches on each resource's String(). A type without one isn't
+# matched, so isn't filtered, so would be removed: RAMResourceShare is the only one
+# (checked 2026-12-17). Recheck when aws-nuke is upgraded, and read the dry run.
+resource-types:
+  excludes: [RAMResourceShare]
+accounts:
+  "SANDBOX_ACCOUNT_ID":
+    filters:
+      __global__:
+        - type: glob
+          value: "*aws-nuke-testing-*"
+          invert: true            # filtered out: everything NOT named like a test resource

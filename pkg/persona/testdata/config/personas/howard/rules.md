@@ -1,0 +1,5 @@
+# Rules
+
+## Prohibited
+
+- Nothing.

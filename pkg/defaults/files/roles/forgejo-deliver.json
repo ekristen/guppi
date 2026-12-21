@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "description": "Developer on Forgejo: read, git fetch and push over HTTPS (the token is the password), open and edit its PR, comment. No merge, no labels. Forgejo tokens can't be narrowed to a repository, so the machine user's collaborator list plus these routes are the boundary.",
+  "parameters": {
+    "owner": {"type": "pathSegment"},
+    "repo": {"type": "pathSegment"}
+  },
+  "routes": [
+    {
+      "hosts": ["${forgejo_host}"],
+      "paths": [
+        "/api/v1/repos/${owner}/${repo}",
+        "/api/v1/repos/${owner}/${repo}/**",
+        "/api/v1/user",
+        "/api/v1/version"
+      ],
+      "methods": ["GET"]
+    },
+    {
+      "hosts": ["${forgejo_host}"],
+      "paths": ["/${owner}/${repo}.git/**"]
+    },
+    {
+      "hosts": ["${forgejo_host}"],
+      "paths": ["/api/v1/repos/${owner}/${repo}/pulls", "/api/v1/repos/${owner}/${repo}/issues/*/comments"],
+      "methods": ["POST"]
+    },
+    {
+      "hosts": ["${forgejo_host}"],
+      "paths": ["/api/v1/repos/${owner}/${repo}/pulls/*"],
+      "methods": ["PATCH"]
+    },
+    {
+      "hosts": ["${forgejo_host}"],
+      "paths": ["/api/v1/repos/*/*/pulls/*/merge", "/api/v1/repos/*/*/pulls/*/reviews/**"],
+      "blocked": true,
+      "methods": ["POST", "PUT", "PATCH", "DELETE"]
+    }
+  ]
+}

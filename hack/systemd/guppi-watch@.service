@@ -1,0 +1,13 @@
+# The watch for portfolio %i, as a user service: systemctl --user enable --now guppi-watch@oss
+# Optional: the watch runs as well in a terminal. Under systemd, OnFailure tells the
+# notify channels when it exits before it could say so itself.
+[Unit]
+Description=guppi watch (%i)
+OnFailure=guppi-notify-failure@%i.service
+
+[Service]
+ExecStart=%h/.bin/guppi --portfolio %i watch
+Restart=no
+
+[Install]
+WantedBy=default.target

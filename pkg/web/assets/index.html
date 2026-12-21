@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>guppi shift</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="title">
+    <strong>guppi</strong> <span id="portfolio">…</span>
+    <span class="dim">· policy</span> <span id="mode" class="mode">…</span>
+    <span id="paused" class="pill paused" hidden>PAUSED</span>
+    <span id="usage-pill" class="pill usage" hidden>USAGE BLOCKED</span>
+    <span id="demo" class="pill demo" hidden>DEMO: a made-up shift</span>
+  </div>
+  <div class="right">
+    <span id="conn" class="conn">connecting…</span>
+    <span id="pass" class="dim"></span>
+    <span id="version" class="dim"></span>
+    <button id="pause" hidden>Pause</button>
+    <button id="resume" hidden>Resume</button>
+  </div>
+</header>
+<div id="blocked" class="blocked" role="status" hidden><b id="blocked-what"></b> <span id="blocked-why"></span></div>
+<div id="error" class="banner" hidden></div>
+<section class="bottom status" aria-label="Status">
+  <section class="panel">
+    <h2>Persona boxes working</h2>
+    <div id="boxes"></div>
+  </section>
+  <section class="panel">
+    <h2>Claude subscription, 5h window</h2>
+    <div class="meter-head"><span id="h5" class="big">?</span> <span id="gate" class="dim"></span></div>
+    <div class="meter" id="meter">
+      <div class="fill" id="fill"></div>
+      <div class="mark launch" id="mark-launch"><span></span></div>
+      <div class="mark pause" id="mark-pause"><span></span></div>
+    </div>
+    <div class="dim small" id="reset"></div>
+  </section>
+  <section class="panel">
+    <h2>This shift <span class="dim" id="since"></span></h2>
+    <div class="stats">
+      <div><b id="c-merged">0</b><span>PRs merged</span></div>
+      <div><b id="c-boxes">0</b><span>boxes launched and thrown away</span></div>
+      <div><b id="c-moves">0</b><span>status moves, no person needed</span></div>
+      <div><b id="c-caught">0</b><span>problems caught before merge</span></div>
+      <div><b id="c-operator">0</b><span>times the operator stepped in</span></div>
+      <div><b id="c-handed">0</b><span>items handed to the operator</span></div>
+    </div>
+  </section>
+</section>
+<main class="shift">
+  <section class="board" id="board" aria-label="Items by stage"></section>
+  <section class="term" aria-label="Log">
+    <div class="term-bar"><i></i><i></i><i></i><span id="term-title">guppi watch</span></div>
+    <div class="term-body" id="log" tabindex="0" aria-live="polite"></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

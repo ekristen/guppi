@@ -1,0 +1,9 @@
+description: Khan, the pm.
+extends: [autonomy]
+identity:
+  forgejo: {role: forgejo-pm}
+  github: {account: "khan-x[bot]", role: github-pm, alt_roles: [github-reply]}
+variants:
+  github-reply:
+    extends: [operator]
+    instructions: [reply.md]

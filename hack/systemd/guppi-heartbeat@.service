@@ -1,0 +1,8 @@
+# Alerts once per silence when the %i watch hasn't finished a pass in 20 minutes:
+# a hang, which OnFailure can't see. Works whether the watch runs here or in a terminal.
+[Unit]
+Description=guppi notify heartbeat (%i)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.bin/guppi --portfolio %i notify heartbeat --max-age 20m

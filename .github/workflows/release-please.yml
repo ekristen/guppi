@@ -1,0 +1,28 @@
+# Keeps one open release PR that collects the conventional commits merged to main,
+# with the next version and its CHANGELOG.md. Nothing is released until a person
+# merges that PR; then this tags it and publishes the GitHub release, as an App
+# (not GITHUB_TOKEN) so the tag starts goreleaser.yml, which adds the binaries.
+name: release-please
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - name: generate-token
+        id: generate_token
+        uses: tibdex/github-app-token@3beb63f4bd073e61482598c45c71c1019b59b73a # v2
+        with:
+          app_id: ${{ secrets.BOT_APP_ID }}
+          private_key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          revoke: true
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          token: ${{ steps.generate_token.outputs.token }}

@@ -1,0 +1,7 @@
+.idea/
+dist/
+public/
+.env*
+*.key
+tmp/bin/
+bin/

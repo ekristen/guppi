@@ -1,0 +1,8 @@
+# The developer: implements authorized issues and carries them to an open PR.
+description: "{{Self}}, developer. Implements authorized issues and carries them to an open PR."
+extends: [found-bugs, developer]
+skills: [gh, fj, deliver-issue]
+model: claude-opus-5-5
+forge_roles:
+  github: {role: github-deliver}
+  forgejo: {role: forgejo-deliver}
