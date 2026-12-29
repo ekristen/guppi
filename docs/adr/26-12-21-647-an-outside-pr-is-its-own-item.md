@@ -1,4 +1,4 @@
-# 26-12-21-647 — An outside PR is its own item, labeled on the PR, unless it closes an issue already in the pipeline
+# 26-12-21-647 — An outside PR is its own item, reviewed on the PR, whether or not an issue exists
 
 - **Status**: Proposed
 - **Date**: 2026-12-21
@@ -7,19 +7,26 @@
 
 guppi's unit of work is an issue: its `status/` label says where the item is, its
 timeline holds the approvers' commands and decisions, and its run record is filed
-under its reference. The developer's own PRs fit that model, because each one
-closes the issue it was built for.
+under its reference. That fits work guppi does from the start: the PM triages and
+plans the issue, the developer writes the code and opens a PR that closes it, and
+review, QA and the merge follow.
 
-An outside PR usually has no such issue, so intake files one. An approver's
-`review/requested` (or `community.mode: auto`) makes guppi open a public issue in
+A PR someone else wrote is a different kind of work. The code already exists, so
+there is nothing to triage, plan or implement: the flow is a safety read, a review,
+QA, and the operator's merge, and a send-back goes to the contributor's next push,
+not to guppi's developer. That is true whether the PR closes an issue or not.
+
+Today guppi forces it into the issue model anyway. An approver's
+`review/requested` (or `community.mode: auto`) makes intake open a public issue in
 the PR's repository titled `External PR owner/repo#N by author`, whose body says
 `Tracks owner/repo#N`, put it in `status/review`, and comment `**Tracked by**` on
-the PR. That issue is the item: the reviewer's safety read and review, QA, and the
-operator's merge all move it. The code recognizes it by `Item.Tracks()`, which
-six places consult (QA refusal, the CLEAR that waits for a request, waiting on the
-contributor's push, the operator's merge, the launch prompt, the item's links).
+the PR. That issue is the item. The code recognizes it by `Item.Tracks()`, and six
+places consult it to make the issue behave like the review flow it really is: QA
+refuses it until an approver asks, a CLEAR nobody asked to run stops for the
+operator, `status/implement` means waiting on the contributor's push, a send-back
+names the contributor, the operator merges it, and the launch prompt names the PR.
 
-Running it on ekristen/aws-nuke showed what that costs:
+Running it on ekristen/aws-nuke showed what the indirection costs:
 
 - **Two numbers for one change.** #1088 tracks PR #1084, #1087 tracks PR #1085;
   the operator has to map one to the other to act.
@@ -29,8 +36,6 @@ Running it on ekristen/aws-nuke showed what that costs:
   flagged on #1084.
 - **A cluttered public tracker.** Every outside PR adds an issue nobody but guppi
   needs.
-- **Duplicates.** An outside PR that fixes an issue already in the pipeline gets
-  a second, parallel item.
 - **The wrong instinct is natural.** The operator's first move was to label the
   PRs themselves `status/triage`, which guppi ignores (`guppi status` refuses a PR
   number: "is a PR; give the issue it closes").
@@ -44,31 +49,45 @@ timeline's actor, not the label's presence.
 
 ## Decision
 
-1. **An outside PR's item is the issue it closes, if that issue is in the
-   pipeline; otherwise the PR itself.** "Closes" means the forge's own closing
-   reference (GitHub's linked issue, Forgejo's `Closes #N` in the body), to an
-   issue in the same repository that carries a `status/` label. A PR that closes
-   an issue outside the pipeline, or several issues, is its own item.
-2. **A PR item carries the pipeline's labels on the PR.** Intake no longer files
-   an issue: it puts `status/review` on the PR, and every later move (`claimed`,
-   `needs/`, `status/qa`, `status/merge`, `status/done`) is a label on the PR.
-   Commands (`build`, `hold`, …) and `review/requested` are read from the PR's
-   timeline, from approvers only, as today.
+1. **An outside PR is its own item, always.** It is reviewed, not built, so its
+   item is the PR itself, whether or not it closes an issue. Intake no longer
+   files an issue: it puts `status/review` on the PR.
+2. **A PR item has the review flow, and only that.** Its statuses are
+   `status/review`, `status/qa`, `status/merge` and the terminals; there is no
+   triage, plan or implement stage for it. A send-back (BLOCKING, NOT VERIFIED, a
+   failing check) moves it to `status/implement`, which on a PR item means
+   *waiting on the contributor's push*: guppi launches no developer, and the next
+   head goes back to review with its own safety read. Every label (`claimed`,
+   `needs/`, `status/`) is on the PR, and commands (`hold`, …) and
+   `review/requested` are read from the PR's timeline, from approvers only, as
+   today.
 3. **Under `community.mode: auto`, the labels go on the PR from the start.** A PR
    auto takes gets `status/review` without an approver's request; its CLEAR still
    stops in `status/backlog` with `needs/decision` until an approver adds
    `review/requested`, and QA still refuses it until then. The contributor sees
    where their PR stands.
-4. **A PR item ends when the PR does.** Merged: `status/done`, and the run record
+4. **An issue the PR closes is linked, not merged into it.** guppi notes the link
+   on both, and while that PR is open guppi launches no developer for the issue:
+   if the issue reaches `status/implement` (or is there already), it waits with
+   `needs/decision` for the operator to choose between the outside PR and guppi's
+   own work. When the PR merges and the forge closes the issue, the issue ends
+   `status/done` as it does today for a PR that closes it.
+5. **A PR item ends when the PR does.** Merged: `status/done`, and the run record
    is written under the PR's reference. Closed unmerged: `status/declined`.
-5. **The developer's own PRs don't change.** They close the issue they were built
-   for, and that issue stays the item.
-6. **Tracking issues already open finish as they are.** New outside PRs use PR
+6. **The developer's own PRs don't change.** They are the implement stage of the
+   issue they were built for, and that issue stays the item.
+7. **Tracking issues already open finish as they are.** New outside PRs become PR
    items from the release that ships this; `Tracks()` stays until no tracking
-   issue guppi filed is open on any portfolio's repositories, then goes.
+   issue guppi filed is open in any portfolio, then goes.
 
 ## Alternatives rejected
 
+- **The issue the PR closes is the item, if it's in the pipeline; the PR only
+  when there's no issue.** It looks tidier (one item per change) but gives one
+  kind of work two shapes: a PR with an issue would ride the issue's build flow
+  (triage, plan, implement) for code that already exists, and the same PR
+  without one would take the review flow. The work is reviewing existing code in
+  both cases, so the PR is the item in both.
 - **Keep tracking issues, and link them better** (title the issue with the PR's
   number first, cross-post every verdict). It halves the confusion and keeps both
   costs: two items per change and a public issue per PR. The forge already
@@ -80,27 +99,20 @@ timeline's actor, not the label's presence.
   rebuild it from comments on every pass, and the operator would have no label to
   search by. auto's point is that every outside PR is read; its state should be
   as visible as the read.
-- **Every outside PR its own item, even when it closes a pipeline issue.** Simpler
-  to build, but an outside fix for #972 and the developer's work on #972 would be
-  two items racing for the same change, with two run records. Joining the issue is
-  how the developer's PRs already work.
 - **A separate `pr/` label scope for PR items.** It would keep PR and issue state
-  apart, at the cost of a second vocabulary for the same positions; the statuses
-  already mean the same thing on either.
+  apart, at the cost of a second vocabulary for the same positions; review, QA and
+  merge already mean the same thing on either.
 
 ## Consequences
 
 - `guppi status`, `history`, `watch --items` and the TUI accept a PR number as an
-  item, and the "is a PR" refusal goes, except for a PR whose item is the issue
-  it closes, which names that issue.
-- Intake labels instead of filing. `Item.Tracks()` becomes "this item is an
-  outside PR" (the PR itself) or "this item's PR is an outside one" (a pipeline
-  issue an outside PR closes), and the six places that consult it read that.
-- An outside PR that closes a pipeline issue joins it in whatever status it is in.
-  If the issue is already in `status/implement` with the developer's work in
-  flight, the item has two PRs. guppi's merge on an approval already requires
-  exactly one open PR, so it waits for the operator to close one; the merge gate
-  needs the same guard if it lacks one.
+  item, and the "is a PR" refusal goes, except for the developer's own PRs, which
+  still name the issue they belong to.
+- Intake labels instead of filing. `Item.Tracks()` becomes "this item is a PR",
+  read from the item itself, and the six places that consult it keep their
+  behavior.
+- An issue with an open outside PR that closes it can't be built by guppi until
+  the operator decides, so guppi never races a contributor for the same change.
 - Run records, the digest and notify name the PR (`owner/repo#N`), which is what
   the operator acts on.
 - The contributor sees guppi's labels on their PR. The labels' descriptions
@@ -110,9 +122,13 @@ timeline's actor, not the label's presence.
 
 ## Deferred
 
+- **A team member's own PR asking for a review.** This decision is about outside
+  PRs, which the community lane already selects. A PR from someone in
+  `trusted_code` that an approver labels `review/requested` would fit the same
+  review flow, without the safety read. Revisit when the team wants guppi to
+  review its own people's PRs.
 - **Removing `Tracks()` and the tracking-issue format.** Revisit when no
   `External PR …` issue guppi filed is open in any portfolio; until then the old
   items must still move.
-- **An outside PR that closes several pipeline issues.** It is its own item under
-  this decision. Revisit if that happens often enough that the operator wants it
-  to move the issues it closes.
+- **An outside PR that closes several pipeline issues.** Each is linked and held
+  as in §4. Revisit if the operator finds holding several at once too coarse.
